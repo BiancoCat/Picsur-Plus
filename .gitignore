@@ -13,3 +13,11 @@ yarn-error.log
 temp
 
 **/.DS_Store
+
+# Local deployment secrets
+.env
+.env.*
+!.env.example
+compose.override.yaml
+compose.override.yml
+picsur-plus*.tar.gz

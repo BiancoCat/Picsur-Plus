@@ -51,7 +51,7 @@ export class PreferenceDefaultsService {
     [SysPreference.TrackingUrl]: '',
     [SysPreference.TrackingId]: '',
 
-    [SysPreference.EnableTelemetry]: true,
+    [SysPreference.EnableTelemetry]: false,
   };
 
   public getSysDefault(pref: SysPreference): PrefValueType {

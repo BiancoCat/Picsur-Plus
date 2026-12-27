@@ -1,4 +1,4 @@
-# Picsur 图库工作台预览版
+# Picsur-Plus 使用指南
 
 登录后打开 `/images/1`。工作台支持中文、网格和列表、深色与浅色外观。图片详情可复制直链、Markdown，或打开图片编辑器。全站共用顶部导航，在「设置 → 账户与外观」切换跟随系统、浅色与深色模式。
 
@@ -19,7 +19,7 @@
 | PostgreSQL | 可直接使用，不需要额外配置。外部存储也仍需 PostgreSQL 管理账号、目录、权限和文件引用。 |
 | NAS、SMB、本地磁盘 | 将共享目录挂载到宿主机，确保运行 Picsur 的账号可读写。容器部署时再将该目录映射进容器，例如 `/mnt/nas/picsur:/data/photos`，设置 `PICSUR_STORAGE_ROOT=/data/photos`。直接运行时填写后端可访问的绝对路径。 |
 | WebDAV、S3 兼容桶 | 设置 `PICSUR_STORAGE_KEY` 为 32 个随机字节经 Base64 编码后的字符串，可运行 `openssl rand -base64 32` 生成。另行备份密钥，数据库中的 WebDAV 和 S3 连接配置依赖它解密。 |
-| 关闭后台运行统计 | 设置 `PICSUR_TELEMETRY=false`。 |
+| 后台运行统计 | 默认关闭。仅当设置 `PICSUR_TELEMETRY=true` 且在系统偏好中启用时，才会向原 Picsur 项目上报。 |
 
 使用挂载模式时，先确认 NAS 在线并完成挂载再启动服务。目录前缀只接受字母、数字、下划线和短横线。不同存储位置建议使用不同前缀。分组名不会同步为 NAS 上的目录名，文件按年月和随机 ID 保存。此版依赖系统挂载 SMB，共享账号和密码由系统管理，尚未接入 WebSocket 代理。
 
@@ -71,4 +71,4 @@ pnpm --filter picsur-frontend build
 node --test backend/test/gallery.test.mjs
 ```
 
-测试包含分组继承、来源域名匹配、本地读写、模拟 WebDAV 与 S3 请求、加密配置读回，以及失败事务的清理。Windows 预览使用便携 QOI 编解码器，BMP 转换仍依赖原生模块。仓库原有第二阶段 Dockerfile 默认引用上游第一阶段镜像，自行打包这版时要使用从当前源码构建的第一阶段产物。
+测试包含分组继承、来源域名匹配、本地读写、模拟 WebDAV 与 S3 请求、加密配置读回，以及失败事务的清理。Windows 预览使用便携 QOI 编解码器，BMP 转换仍依赖原生模块。部署请参阅 [README](README.md)。根目录 Dockerfile 直接编译本仓库的前后端。

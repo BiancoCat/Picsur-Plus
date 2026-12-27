@@ -1,0 +1,41 @@
+name: Container
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare an ephemeral configuration
+        run: |
+          sh support/init-env.sh
+          docker compose config --quiet
+      - name: Build from source, run gallery tests and start PostgreSQL
+        run: docker compose up --build --wait --wait-timeout 150
+      - name: Check the frontend, sign in, upload a PNG and download WebP
+        run: |
+          set -eu
+          base=http://127.0.0.1:8080
+          curl -fsS "$base/" | grep -q '<title>Picsur-Plus</title>'
+          . ./.env
+          auth=$(jq -nc --arg pw "$PICSUR_ADMIN_PASSWORD" '{username:"admin",password:$pw}')
+          token=$(curl -fsS -H 'Content-Type: application/json' -d "$auth" "$base/api/user/login" | jq -er '.data.jwt_token')
+          id=$(curl -fsS -H "Authorization: Bearer $token" -F file=@branding/logo/picsur-128.png "$base/api/image/upload?group=none" | jq -er '.data.id')
+          curl -fsS "$base/i/$id.webp" -o "$RUNNER_TEMP/preview.webp"
+          test "$(file -b --mime-type "$RUNNER_TEMP/preview.webp")" = image/webp
+      - name: Show service status on failure
+        if: failure()
+        run: docker compose ps --all
+      - name: Stop test services
+        if: always()
+        run: docker compose down

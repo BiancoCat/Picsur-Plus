@@ -1,17 +1,18 @@
 {
   "private": true,
-  "version": "0.5.7",
+  "version": "0.6.0",
   "scripts": {
     "devdb:start": "docker-compose -f ./support/dev.docker-compose.yml up -d",
     "devdb:stop": "docker-compose -f ./support/dev.docker-compose.yml down",
     "devdb:restart": "docker-compose -f ./support/dev.docker-compose.yml restart",
     "devdb:remove": "docker-compose -f ./support/dev.docker-compose.yml down --volumes --remove-orphans",
-    "build": "./support/build.sh",
+    "build": "bash ./support/build.sh",
     "setversion": "./support/setversion.sh",
     "purge": "rm -rf ./node_modules",
     "purge-all": "./support/purge-all.sh",
     "format": "prettier --write .",
-    "lint": "eslint --fix ."
+    "lint": "eslint --fix .",
+    "test": "node --test backend/test/gallery.test.mjs"
   },
   "pnpm": {
     "overrides": {
@@ -29,5 +30,8 @@
     "prettier-plugin-sh": "^0.14.0",
     "typescript": "~5.5.4"
   },
-  "packageManager": "pnpm@9.6.0"
+  "packageManager": "pnpm@9.6.0",
+  "repository": "https://github.com/BiancoCat/Picsur-Plus",
+  "name": "picsur-plus",
+  "description": "Self-hosted image gallery with WebDAV, S3 and mounted NAS storage"
 }

@@ -54,7 +54,7 @@ export class HostConfigService {
   }
 
   public isTelemetry() {
-    return ParseBool(this.configService.get(`${EnvPrefix}TELEMETRY`), true);
+    return ParseBool(this.configService.get(`${EnvPrefix}TELEMETRY`), false);
   }
 
   public getVersion() {

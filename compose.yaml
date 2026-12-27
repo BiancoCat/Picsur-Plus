@@ -1,0 +1,45 @@
+services:
+  picsur:
+    build: .
+    image: picsur-plus:local
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PICSUR_BIND:-127.0.0.1}:${PICSUR_HTTP_PORT:-8080}:8080"
+    environment:
+      PICSUR_DB_HOST: db
+      PICSUR_DB_DATABASE: picsur
+      PICSUR_DB_USERNAME: picsur
+      PICSUR_DB_PASSWORD: ${PICSUR_DB_PASSWORD:?Run sh support/init-env.sh first}
+      PICSUR_ADMIN_PASSWORD: ${PICSUR_ADMIN_PASSWORD:?Missing initial admin password}
+      PICSUR_STORAGE_KEY: ${PICSUR_STORAGE_KEY:?Missing storage encryption key}
+      PICSUR_JWT_SECRET: ${PICSUR_JWT_SECRET:?Missing JWT secret}
+      PICSUR_MAX_FILE_SIZE: ${PICSUR_MAX_FILE_SIZE:-128000000}
+      PICSUR_TELEMETRY: "false"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/info').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: picsur
+      POSTGRES_DB: picsur
+      POSTGRES_PASSWORD: ${PICSUR_DB_PASSWORD:?Missing database password}
+    volumes:
+      - picsur-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U picsur -d picsur"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  picsur-data:

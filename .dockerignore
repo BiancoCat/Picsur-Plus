@@ -20,3 +20,10 @@ temp
 
 .vscode
 .git
+
+.env
+.env.*
+**/.env
+**/.env.*
+.github
+docs

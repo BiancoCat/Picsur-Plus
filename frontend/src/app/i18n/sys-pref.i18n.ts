@@ -60,7 +60,7 @@ export const SysPreferenceUI: Record<
   },
   [SysPreference.EnableTelemetry]: {
     name: '运行统计上报',
-    helpText: '向原项目开发者发送主机信息及使用统计。环境变量关闭时不会发送。',
+    helpText: '向原 Picsur 项目发送主机信息和使用统计。仅在同时设置 PICSUR_TELEMETRY=true 时生效。',
     category: '使用统计',
   },
 };

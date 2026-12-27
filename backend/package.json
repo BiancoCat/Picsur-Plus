@@ -1,9 +1,9 @@
 {
   "name": "picsur-backend",
-  "version": "0.5.7",
-  "description": "Backend for Picsur",
+  "version": "0.6.0",
+  "description": "Backend for Picsur-Plus",
   "license": "GPL-3.0",
-  "repository": "https://github.com/caramelfur/Picsur",
+  "repository": "https://github.com/BiancoCat/Picsur-Plus",
   "author": "Caramel <picsur@caramelfur.dev>",
   "type": "module",
   "main": "dist/main.js",
@@ -83,5 +83,8 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "~5.5.4"
-  }
+  },
+  "contributors": [
+    "BiancoCat"
+  ]
 }

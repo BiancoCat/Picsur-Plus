@@ -19,8 +19,8 @@
   "orientation": "portrait",
   "display": "standalone",
   "dir": "auto",
-  "lang": "en-US",
-  "name": "Picsur",
-  "short_name": "Picsur",
-  "description": "An easy to use, selfhostable image sharing service"
+  "lang": "zh-CN",
+  "name": "Picsur-Plus",
+  "short_name": "Picsur-Plus",
+  "description": "面向个人和家庭 NAS 的自托管图床"
 }

@@ -1,9 +1,9 @@
 {
   "name": "picsur-shared",
-  "version": "0.5.7",
-  "description": "Shared libraries for Picsur",
+  "version": "0.6.0",
+  "description": "Shared libraries for Picsur-Plus",
   "license": "GPL-3.0",
-  "repository": "https://github.com/caramelfur/Picsur",
+  "repository": "https://github.com/BiancoCat/Picsur-Plus",
   "author": "Caramel <picsur@caramelfur.dev>",
   "type": "module",
   "main": "./dist/index.js",
@@ -26,5 +26,8 @@
     "start": "pnpm clean && tsc --watch",
     "build": "pnpm clean && tsc",
     "purge": "rm -rf ./dist && rm -rf ./node_modules"
-  }
+  },
+  "contributors": [
+    "BiancoCat"
+  ]
 }

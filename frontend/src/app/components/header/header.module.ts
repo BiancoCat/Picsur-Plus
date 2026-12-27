@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import {
   LucideAngularModule,
+  CodeXml,
   Images,
   Settings,
   Moon,
@@ -18,6 +19,7 @@ import { HeaderComponent } from './header.component';
     CommonModule,
     RouterModule,
     LucideAngularModule.pick({
+      CodeXml,
       Images,
       Settings,
       Moon,
