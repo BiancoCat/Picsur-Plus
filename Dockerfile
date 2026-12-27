@@ -2,6 +2,7 @@ FROM node:22-bookworm AS workspace
 WORKDIR /picsur
 RUN npm install --global pnpm@9.6.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY shared/package.json shared/
 COPY frontend/package.json frontend/
 COPY backend/package.json backend/

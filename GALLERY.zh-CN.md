@@ -61,7 +61,7 @@ S3 请填服务端点、区域、桶名、Access Key、Secret Key，按服务要
 
 ## 开发验证
 
-在仓库根目录用项目指定的 pnpm 9.6.0 安装依赖，构建后运行测试。原生图像模块需要对应平台支持。
+在仓库根目录用项目指定的 pnpm 9.6.0 安装依赖，构建后运行测试。原生图像模块需要对应平台支持。Linux 构建会通过 pnpm 应用 `patches/` 中针对 qoi-img 2.2.0 的回调签名补丁，以兼容 Node.js 22。
 
 ```sh
 pnpm install --frozen-lockfile
