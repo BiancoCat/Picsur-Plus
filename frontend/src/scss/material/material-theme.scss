@@ -1,6 +1,5 @@
 @use 'sass:map';
 @use '@angular/material' as mat;
-@use './material-theme-custom.scss' as custom-mat;
 
 $theme-ignore-duplication-warnings: true;
 
@@ -145,19 +144,20 @@ $mat-theme-light: (
   )
 );
 
-@include mat.all-component-themes($mat-theme);
-@include mat.all-component-typographies($mat-theme);
-@include custom-mat.custom-material($mat-theme);
-
-// .theme-alternate {
-//   @include mat.all-component-colors($mat-theme-light);
-//   @include custom-mat.custom-material($mat-theme-light);
-// }
-
-.mat-standard-chip {
-  padding: 0.5em 0.85em;
-  min-height: 2.5em;
-}
+// Only the data tables, pagination, overlays and feedback controls still use Material.
+@include mat.core-theme($mat-theme);
+@include mat.form-field-theme($mat-theme);
+@include mat.icon-theme($mat-theme);
+@include mat.icon-button-theme($mat-theme);
+@include mat.button-theme($mat-theme);
+@include mat.select-theme($mat-theme);
+@include mat.table-theme($mat-theme);
+@include mat.paginator-theme($mat-theme);
+@include mat.snack-bar-theme($mat-theme);
+@include mat.progress-bar-theme($mat-theme);
+@include mat.progress-spinner-theme($mat-theme);
+@include mat.dialog-theme($mat-theme);
+@include mat.tooltip-theme($mat-theme);
 
 .material-icons {
   font-size: 24px;

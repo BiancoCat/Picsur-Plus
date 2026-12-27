@@ -1,58 +1,33 @@
-<ng-container *ngIf="editing">
-  <h1>Editing role "{{ model.rolenameValue }}"</h1>
-</ng-container>
-<ng-container *ngIf="adding">
-  <h1>Add new role</h1>
-</ng-container>
-
+<div class="ui-heading">
+  <h1>{{ editing ? '编辑角色 · ' + model.rolenameValue : '添加角色' }}</h1>
+</div>
 <form (ngSubmit)="updateRole()">
-  <div class="row" *ngIf="adding">
-    <div class="col-lg-6 col-12">
-      <mat-form-field appearance="outline">
-        <mat-label>Role name</mat-label>
-        <input
-          matInput
-          type="text"
+  <div class="ui-block ui-form">
+    @if (adding) {
+      <label class="px-field"
+        >角色名<input
           [formControl]="model.rolename"
           name="rolename"
-          autocorrect="off"
           autocapitalize="none"
           required
         />
-        <mat-error *ngIf="model.rolename.errors">
-          {{ model.rolenameError }}
-        </mat-error>
-      </mat-form-field>
-    </div>
+        @if (model.rolename.touched && model.rolename.invalid) {
+          <span class="ui-invalid">{{ model.rolenameError }}</span>
+        }
+      </label>
+    }
+    <values-picker
+      name="permission"
+      [value-mapper]="UIFriendlyPermission"
+      [control]="model.permissions"
+      [disabled-list]="lockedPermissions"
+      [selection-list]="allPermissions"
+    />
   </div>
-
-  <div class="row">
-    <div class="col-lg-6 col-12">
-      <values-picker
-        name="permission"
-        [value-mapper]="UIFriendlyPermission"
-        [control]="model.permissions"
-        [disabled-list]="lockedPermissions"
-        [selection-list]="allPermissions"
-      ></values-picker>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="col-12 py-4">
-      <button mat-raised-button type="submit" color="primary">
-        {{ editing ? 'UPDATE' : 'ADD' }}
-      </button>
-
-      <button
-        mat-raised-button
-        class="ms-2"
-        color="accent"
-        type="button"
-        (click)="cancel()"
-      >
-        CANCEL
-      </button>
-    </div>
+  <div class="ui-actions">
+    <button type="button" (click)="cancel()">取消</button
+    ><button class="px-main" type="submit">
+      {{ editing ? '保存更改' : '添加角色' }}
+    </button>
   </div>
 </form>

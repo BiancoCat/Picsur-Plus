@@ -38,10 +38,16 @@ export class ImageService {
     private readonly userService: UserService,
   ) {}
 
-  public async UploadImage(image: File): AsyncFailable<string> {
+  public async UploadImage(
+    image: File,
+    group?: string | null,
+  ): AsyncFailable<string> {
     const result = await this.api.postForm(
       ImageUploadResponse,
-      '/api/image/upload',
+      '/api/image/upload' +
+        (group === undefined
+          ? ''
+          : '?group=' + encodeURIComponent(group ?? 'none')),
       new ImageUploadRequest(image),
     ).result;
 

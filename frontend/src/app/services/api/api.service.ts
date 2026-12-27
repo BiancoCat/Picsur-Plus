@@ -255,6 +255,12 @@ export class ApiService {
         }
         return result;
       } catch (e) {
+        if (axios.isAxiosError(e) && url.startsWith('/api/gallery')) {
+          const message = e.response?.data?.data?.message;
+          if (typeof message === 'string' && (e.response?.status ?? 500) < 500)
+            return Fail(FT.UsrValidation, message);
+          return Fail(FT.Network, '图库服务暂时不可用，请检查存储和网络连接');
+        }
         return Fail(FT.Network, e);
       }
     })();

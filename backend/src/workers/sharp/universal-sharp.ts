@@ -1,10 +1,15 @@
-import { BMPdecode, BMPencode } from 'bmp-img';
+import { createRequire } from 'node:module';
+const bmp = () =>
+  createRequire(import.meta.url)('bmp-img') as typeof import('bmp-img');
 import {
   AnimFileType,
   FileType,
-  ImageFileType
+  ImageFileType,
 } from 'picsur-shared/dist/dto/mimes.dto';
-import { QOIdecode, QOIencode } from 'qoi-img';
+const { QOIdecode, QOIencode } =
+  process.platform === 'win32'
+    ? await import('./qoi-portable.js')
+    : await import('qoi-img');
 import sharp, { Sharp, SharpOptions } from 'sharp';
 import { SharpWorkerFinishOptions } from './sharp.message.js';
 
@@ -31,7 +36,7 @@ export function UniversalSharpIn(
 }
 
 function bmpSharpIn(image: Buffer, options?: SharpOptions) {
-  const bitmap = BMPdecode(image);
+  const bitmap = bmp().BMPdecode(image);
   return sharp(bitmap.pixels, {
     ...options,
     raw: {
@@ -144,7 +149,7 @@ async function bmpSharpOut(sharpImage: Sharp): Promise<SharpResult> {
 
   if (raw.info.channels === 1) no1Channel(raw);
 
-  const encoded = BMPencode(raw.data, {
+  const encoded = bmp().BMPencode(raw.data, {
     width: raw.info.width,
     height: raw.info.height,
     channels: raw.info.channels as 3 | 4,

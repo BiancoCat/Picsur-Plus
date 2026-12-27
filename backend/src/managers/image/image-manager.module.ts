@@ -12,6 +12,7 @@ import { ImageConverterService } from './image-converter.service.js';
 import { ImageProcessorService } from './image-processor.service.js';
 import { ImageManagerService } from './image.service.js';
 
+import { GalleryStorage } from '../../collections/image-db/gallery-storage.service.js';
 @Module({
   imports: [ImageDBModule, PreferenceDbModule],
   providers: [
@@ -25,6 +26,7 @@ export class ImageManagerModule implements OnModuleInit {
   private readonly logger = new Logger(ImageManagerModule.name);
 
   constructor(
+    private readonly storage: GalleryStorage,
     private readonly prefManager: SysPreferenceDbService,
     private readonly imageFileDB: ImageFileDBService,
     private readonly imageDB: ImageDBService,
@@ -38,6 +40,7 @@ export class ImageManagerModule implements OnModuleInit {
   private async imageManagerCron() {
     await this.cleanupDerivatives();
     await this.cleanupExpired();
+    await this.storage.cleanup();
   }
 
   private async cleanupDerivatives() {

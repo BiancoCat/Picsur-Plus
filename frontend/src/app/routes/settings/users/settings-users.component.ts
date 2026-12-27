@@ -62,17 +62,17 @@ export class SettingsUsersComponent implements OnInit {
 
   public async deleteUser(user: EUser) {
     const pressedButton = await this.dialogService.showDialog({
-      title: `Are you sure you want to delete ${user.username}?`,
-      description: 'This action cannot be undone.',
+      title: `确定删除用户「${user.username}」吗？`,
+      description: '删除后无法恢复。',
       buttons: [
         {
           name: 'cancel',
-          text: 'Cancel',
+          text: '取消',
         },
         {
           color: 'warn',
           name: 'delete',
-          text: 'Delete',
+          text: '删除',
         },
       ],
     });
@@ -82,7 +82,7 @@ export class SettingsUsersComponent implements OnInit {
       if (HasFailed(result)) {
         this.errorService.showFailure(result, this.logger);
       } else {
-        this.errorService.success('User deleted');
+        this.errorService.success('用户已删除');
       }
     }
 

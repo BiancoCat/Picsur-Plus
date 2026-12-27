@@ -19,16 +19,16 @@ export class EditDialogComponent {
   private readonly logger = new Logger(EditDialogComponent.name);
 
   public readonly ExpireOptions: Array<[string, number]> = [
-    ['Never', 0],
-    ['5 Minutes', 5 * 60],
-    ['10 Minutes', 10 * 60],
-    ['30 Minutes', 30 * 60],
-    ['1 Hour', 60 * 60],
-    ['6 Hours', 2 * 60 * 60],
-    ['12 Hours', 12 * 60 * 60],
-    ['1 Day', 24 * 60 * 60],
-    ['1 Week', 7 * 24 * 60 * 60],
-    ['1 Month', 30 * 24 * 60 * 60],
+    ['永不过期', 0],
+    ['5 分钟', 5 * 60],
+    ['10 分钟', 10 * 60],
+    ['30 分钟', 30 * 60],
+    ['1 小时', 60 * 60],
+    ['6 小时', 6 * 60 * 60],
+    ['12 小时', 12 * 60 * 60],
+    ['1 天', 24 * 60 * 60],
+    ['7 天', 7 * 24 * 60 * 60],
+    ['30 天', 30 * 24 * 60 * 60],
   ];
 
   public expiresAfter?: number = undefined;
@@ -62,7 +62,7 @@ export class EditDialogComponent {
       return this.close();
     }
 
-    this.errorService.success('Image successfully updated');
+    this.errorService.success('图片信息已更新');
 
     this.dialogRef.close(result);
   }

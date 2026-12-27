@@ -1,114 +1,41 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-} from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { AutoUnsubscribe } from 'ngx-auto-unsubscribe-decorator';
 import { Permission } from 'picsur-shared/dist/dto/permissions.enum';
-import { EUser } from 'picsur-shared/dist/entities/user.entity';
-import { HasFailed } from 'picsur-shared/dist/types/failable';
 import { UserService } from '../../services/api/user.service';
 import { PermissionService } from '../../services/api/permission.service';
-import { Logger } from '../../services/logger/logger.service';
-import { ErrorService } from '../../util/error-manager/error.service';
-
+import { WorkspaceService } from '../../workspace.service';
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeaderComponent implements OnInit {
-  private readonly logger = new Logger(HeaderComponent.name);
-
+export class HeaderComponent {
+  readonly permission = Permission;
   constructor(
-    private readonly router: Router,
-    private readonly userService: UserService,
-    private readonly permissionService: PermissionService,
-    private readonly changeDetector: ChangeDetectorRef,
-    private readonly errorService: ErrorService,
+    public router: Router,
+    public user: UserService,
+    public permissions: PermissionService,
+    public workspace: WorkspaceService,
   ) {}
-
-  @Input('enableHamburger') public set enableHamburger(value: boolean) {
-    this._enableHamburger = value;
-    this.changeDetector.markForCheck();
+  can(p: Permission) {
+    return this.permissions.snapshot.includes(p);
   }
-  public _enableHamburger = true;
-  @Output('onHamburgerClick') onHamburgerClick = new EventEmitter<void>();
-
-  @Input('loading') public loading = false;
-
-  private currentUser: EUser | null = null;
-
-  public canLogIn = false;
-  public canAccessSettings = false;
-  public canUpload = false;
-  public canRegister = false;
-
-  public get user() {
-    return this.currentUser;
+  get gallery() {
+    return this.router.url.startsWith('/images');
   }
-
-  public get isLoggedIn() {
-    return this.currentUser !== null;
+  get settings() {
+    return this.router.url.startsWith('/settings');
   }
-
-  ngOnInit(): void {
-    this.subscribeUser();
-    this.subscribePermissions();
+  get home() {
+    return this.can(Permission.ImageManage) ? '/images/1' : '/upload';
   }
-
-  @AutoUnsubscribe()
-  subscribeUser() {
-    return this.userService.live.subscribe((user) => {
-      this.currentUser = user;
-
-      this.changeDetector.markForCheck();
-    });
+  resetGallery() {
+    if (this.gallery) this.workspace.home.next();
   }
-
-  @AutoUnsubscribe()
-  subscribePermissions() {
-    return this.permissionService.live.subscribe((permissions) => {
-      this.canLogIn = permissions.includes(Permission.UserLogin);
-      this.canAccessSettings = permissions.includes(Permission.Settings);
-      this.canUpload = permissions.includes(Permission.ImageUpload);
-      this.canRegister = permissions.includes(Permission.UserRegister);
-
-      this.changeDetector.markForCheck();
-    });
-  }
-
-  doLogin() {
-    this.router.navigate(['/user/login']);
-  }
-
-  doRegister() {
-    this.router.navigate(['/user/register']);
-  }
-
-  async doLogout() {
-    const user = await this.userService.logout();
-    if (HasFailed(user))
-      return this.errorService.showFailure(user, this.logger);
-
-    this.errorService.success('Logout successful');
-  }
-
-  doSettings() {
-    this.router.navigate(['/settings']);
-  }
-
-  doUpload() {
-    this.router.navigate(['/upload']);
-  }
-
-  doImages() {
-    this.router.navigate(['/images']);
+  upload() {
+    if (this.gallery) this.workspace.upload.next();
+    else if (this.can(Permission.ImageManage))
+      void this.router.navigate(['/images/1'], { queryParams: { upload: 1 } });
+    else void this.router.navigate(['/upload']);
   }
 }

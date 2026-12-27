@@ -73,9 +73,9 @@ export class RegisterComponent implements OnInit {
         return this.errorService.showFailure(loginResult, this.logger);
       }
 
-      this.errorService.success('Register successful');
+      this.errorService.success('注册完成');
     } else {
-      this.errorService.success('Register successful, did not log in');
+      this.errorService.success('注册完成，请登录');
     }
 
     this.loading = false;

@@ -1,14 +1,8 @@
 import { UsrPreference } from 'picsur-shared/dist/dto/usr-preferences.enum';
-
-export const UsrPreferenceFriendlyNames: {
-  [key in UsrPreference]: string;
-} = {
-  [UsrPreference.KeepOriginal]: 'Keep original file',
+export const UsrPreferenceFriendlyNames: Record<UsrPreference, string> = {
+  [UsrPreference.KeepOriginal]: '保留上传原图',
 };
-
-export const UsrPreferenceHelpText: {
-  [key in UsrPreference]: string;
-} = {
+export const UsrPreferenceHelpText: Record<UsrPreference, string> = {
   [UsrPreference.KeepOriginal]:
-    'Store the original files you upload to the service, this way no data will be lost. This will also store exif data.',
+    '额外保存原始文件，可能包含 EXIF 位置信息，并占用更多空间。',
 };

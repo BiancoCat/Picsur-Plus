@@ -1,8 +1,6 @@
-<div class="dialog-text">
-  <h2>Downloading {{ data.name }}...</h2>
-  <mat-progress-bar
-    mode="determinate"
-    [value]="progress | async"
-  ></mat-progress-bar>
-</div>
-<div class="dialog-buttons"></div>
+<section class="ui-dialog">
+  <div class="ui-stack">
+    <h2>正在下载 {{ data.name }}</h2>
+    <mat-progress-bar mode="determinate" [value]="progress | async" />
+  </div>
+</section>

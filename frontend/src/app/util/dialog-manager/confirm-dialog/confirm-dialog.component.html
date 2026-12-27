@@ -1,14 +1,15 @@
-<div class="dialog-text">
+<section class="ui-dialog">
   <h2>{{ data.title }}</h2>
   <p>{{ data.description }}</p>
-</div>
-<div class="dialog-buttons">
-  <button
-    *ngFor="let button of data.buttons"
-    mat-button
-    [color]="button.color"
-    (click)="onButton(button.name)"
-  >
-    {{ button.text.toUpperCase() }}
-  </button>
-</div>
+  <div class="ui-actions">
+    @for (btn of data.buttons; track btn.name) {
+      <button
+        [class.ui-danger]="btn.name === 'delete'"
+        [class.px-main]="btn.name !== 'delete' && btn.name !== 'cancel'"
+        (click)="onButton(btn.name)"
+      >
+        {{ btn.text }}
+      </button>
+    }
+  </div>
+</section>

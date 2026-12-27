@@ -1,86 +1,53 @@
-<h1>Roles</h1>
-
-<mat-table [dataSource]="dataSource" class="mat-elevation-z2">
-  <ng-container matColumnDef="name">
-    <mat-header-cell *matHeaderCellDef>Name</mat-header-cell>
-    <mat-cell *matCellDef="let role">{{ role.name }}</mat-cell>
-  </ng-container>
-
+<div class="ui-heading">
+  <h1>角色与权限</h1>
+  <button class="px-main" (click)="addRole()">＋ 添加角色</button>
+</div>
+<mat-table class="ui-table" [dataSource]="dataSource">
+  <ng-container matColumnDef="name"
+    ><mat-header-cell *matHeaderCellDef>角色名</mat-header-cell>
+    <mat-cell *matCellDef="let entry"
+      >{{ entry.name }}
+      @if (isSystem(entry)) {
+        <span class="ui-badge">系统</span>
+      }
+    </mat-cell></ng-container
+  >
   <ng-container matColumnDef="permissions">
-    <mat-header-cell class="d-none d-md-flex" *matHeaderCellDef>
-      Permissions
-    </mat-header-cell>
-    <mat-cell class="d-none d-md-flex" *matCellDef="let role">
-      <mat-chip-listbox aria-label="Role Permissions">
-        <mat-chip
-          [disableRipple]="true"
-          [disabled]="true"
-          *ngIf="isSystem(role)"
+    <mat-header-cell class="d-none d-md-flex" *matHeaderCellDef
+      >权限</mat-header-cell
+    >
+    <mat-cell class="d-none d-md-flex" *matCellDef="let entry">
+      @for (
+        value of entry.permissions.slice(0, permissionsTruncate);
+        track value
+      ) {
+        <span class="ui-badge">{{ uiFriendlyPermission(value) }}</span>
+      }
+      @if (entry.permissions.length > permissionsTruncate) {
+        <span class="ui-badge"
+          >+{{ entry.permissions.length - permissionsTruncate }}</span
         >
-          System
-        </mat-chip>
-        <mat-chip
-          [disableRipple]="true"
-          *ngFor="
-            let permission of role.permissions.slice(0, permissionsTruncate)
-          "
-        >
-          {{ uiFriendlyPermission(permission) }}
-        </mat-chip>
-        <mat-chip
-          [disableRipple]="true"
-          *ngIf="role.permissions.length > permissionsTruncate"
-        >
-          +{{ role.permissions.length - permissionsTruncate }}
-        </mat-chip>
-      </mat-chip-listbox>
-    </mat-cell>
-  </ng-container>
-
-  <ng-container matColumnDef="actions">
-    <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
-    <mat-cell *matCellDef="let role">
-      <button
-        *ngIf="!isImmutable(role)"
-        mat-icon-button
-        (click)="editRole(role)"
-      >
-        <mat-icon fontSet="material-icons-outlined" aria-label="Edit">
-          edit
-        </mat-icon>
-      </button>
-      <button
-        *ngIf="!isSystem(role)"
-        mat-icon-button
-        (click)="deleteRole(role)"
-      >
-        <mat-icon
-          fontSet="material-icons-outlined"
-          class="icon-red"
-          aria-label="Delete"
-        >
-          delete
-        </mat-icon>
-      </button>
-    </mat-cell>
-  </ng-container>
-
-  <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-  <mat-row *matRowDef="let row; columns: displayedColumns"> </mat-row>
+      }
+    </mat-cell></ng-container
+  >
+  <ng-container matColumnDef="actions"
+    ><mat-header-cell *matHeaderCellDef>操作</mat-header-cell>
+    <mat-cell *matCellDef="let entry">
+      @if (!isImmutable(entry)) {
+        <button (click)="editRole(entry)">编辑</button>
+      }
+      @if (!isSystem(entry)) {
+        <button class="ui-danger" (click)="deleteRole(entry)">删除</button>
+      }
+    </mat-cell></ng-container
+  >
+  <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row
+  ><mat-row *matRowDef="let row; columns: displayedColumns"></mat-row>
 </mat-table>
-
 <mat-paginator
-  class="mat-elevation-z2"
   [pageSizeOptions]="pageSizeOptions"
   [pageSize]="startingPageSize"
   [showFirstLastButtons]="bootstrapService.isNotMobile() | async"
   [hidePageSize]="bootstrapService.isMobile() | async"
-  aria-label="Select page of roles"
->
-</mat-paginator>
-
-<fab
-  aria-label="Add Role"
-  (click)="addRole()"
-  tooltip="Create a new role"
-></fab>
+  aria-label="角色分页"
+/>

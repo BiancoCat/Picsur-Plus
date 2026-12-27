@@ -59,8 +59,12 @@ export class LoginComponent implements OnInit {
     if (HasFailed(user))
       return this.errorService.showFailure(user, this.logger);
 
-    this.errorService.success('Login successful');
-    this.router.navigate(['/']);
+    await this.permissionService.updatePermissions();
+    this.router.navigate([
+      this.permissionService.snapshot.includes(Permission.ImageManage)
+        ? '/images'
+        : '/upload',
+    ]);
   }
 
   async onRegister() {

@@ -76,11 +76,11 @@ export class SettingsShareXComponent implements OnInit {
 
     this.utilService.downloadBuffer(
       JSON.stringify(sharexConfig),
-      'Pisur-ShareX-target.sxcu',
+      'Picsur-ShareX-target.sxcu',
       'application/json',
     );
 
-    this.errorService.success('Exported ShareX config');
+    this.errorService.success('已导出 ShareX 配置');
   }
 
   async getNextBatch() {

@@ -42,7 +42,11 @@ export class UsageService {
   ) {}
 
   public async execute() {
-    if (!(await this.usageConfig.getMetricsEnabled())) return;
+    if (
+      !this.hostConfig.isTelemetry() ||
+      (await this.usageConfig.getMetricsEnabled()) !== true
+    )
+      return;
 
     const id = await this.getSystemID();
 

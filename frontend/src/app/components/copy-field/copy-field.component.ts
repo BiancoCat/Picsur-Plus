@@ -37,13 +37,13 @@ export class CopyFieldComponent {
 
   public async copy() {
     if (await this.clipboard.copy(this.value)) {
-      this.errorService.info(`Copied ${this.label}!`);
+      this.errorService.info(`已复制${this.label}`);
       this.onCopy.emit(this.value);
       return;
     }
 
     return this.errorService.showFailure(
-      Fail(FT.Internal, 'Copying to clipboard failed'),
+      Fail(FT.Internal, '复制失败，请手动复制'),
       this.logger,
     );
   }

@@ -16,7 +16,8 @@ const routes: PRoutes = [
     component: ImagesComponent,
     canActivate: [PermissionGuard],
     data: {
-      permissions: [Permission.ImageUpload],
+      noContainer: true,
+      permissions: [Permission.ImageManage],
     },
   },
 ];

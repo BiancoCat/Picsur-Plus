@@ -1,0 +1,307 @@
+<div class="ui-heading">
+  @if (adding) {
+    <button
+      class="px-icon"
+      aria-label="返回存储位置"
+      (click)="cancel()"
+      [disabled]="busy"
+    >
+      <lucide-icon name="arrow-left" />
+    </button>
+  }
+  <h1>{{ editing ? '编辑存储' : adding ? '添加存储' : '存储位置' }}</h1>
+  @if (editing) {
+    <span class="ui-badge">{{ kinds[store.kind] }}</span>
+  }
+  @if (!adding && admin) {
+    <button class="px-main" [disabled]="busy" (click)="startStorage('webdav')">
+      <lucide-icon name="plus" />添加存储
+    </button>
+  }
+</div>
+@if ((error && !adding) || message) {
+  <div class="px-notice" [class.px-danger]="error" role="status">
+    <lucide-icon [name]="error ? 'circle-alert' : 'check'" />{{
+      error || message
+    }}
+  </div>
+}
+@if (!adding) {
+  <p class="ui-hint intro">
+    新上传的未分组图片使用全站默认存储。分组可单独指定位置，已有文件不会自动迁移。
+  </p>
+  <div class="ui-block">
+    @for (s of data.stores; track s.id) {
+      <section class="store-row" [attr.aria-label]="s.name">
+        <div class="store-overview">
+          <div class="ui-cell">
+            <span class="ui-symbol"
+              ><lucide-icon [name]="icons[s.kind]"
+            /></span>
+            <div>
+              <div class="store-title">
+                <strong>{{ s.name }}</strong>
+                @if (s.id === data.defaultStorage) {
+                  <span class="ui-badge default-flag"
+                    ><lucide-icon name="check" [size]="13" />默认</span
+                  >
+                }
+              </div>
+              <p>{{ kinds[s.kind] }}{{ s.id === 'db' ? ' · 内置' : '' }}</p>
+            </div>
+          </div>
+          @if (admin) {
+            <div
+              class="store-actions"
+              [class.current]="s.id === data.defaultStorage"
+            >
+              @if (s.id !== data.defaultStorage) {
+                <button
+                  [disabled]="busy"
+                  (click)="run(s, 'default')"
+                  class="make-default"
+                >
+                  <lucide-icon
+                    [name]="
+                      pending === 'default:' + s.id ? 'loader-circle' : 'star'
+                    "
+                  />{{
+                    pending === 'default:' + s.id ? '正在检测…' : '设为默认'
+                  }}
+                </button>
+              }
+              <button [disabled]="busy" (click)="run(s, 'test')">
+                <lucide-icon
+                  [name]="
+                    pending === 'test:' + s.id ? 'loader-circle' : 'plug-zap'
+                  "
+                />{{ pending === 'test:' + s.id ? '测试中…' : '测试连接' }}
+              </button>
+              @if (s.id !== 'db') {
+                <button [disabled]="busy" (click)="editStore(s)">
+                  <lucide-icon name="pencil" />编辑
+                </button>
+                <button
+                  class="ui-danger"
+                  [disabled]="busy || s.id === data.defaultStorage"
+                  [title]="
+                    s.id === data.defaultStorage
+                      ? '请先更换默认存储'
+                      : '删除存储配置'
+                  "
+                  (click)="confirmDelete(s)"
+                >
+                  <lucide-icon name="trash-2" />删除
+                </button>
+              }
+            </div>
+          }
+        </div>
+        @if (removing?.id === s.id) {
+          <div class="delete-confirm" role="group" aria-label="确认移除存储">
+            <div>
+              <strong>删除「{{ s.name }}」的连接配置？</strong>
+              <p>不会删除磁盘或桶中的文件。仍有分组或图片使用时无法删除。</p>
+            </div>
+            <div class="px-row">
+              <button [disabled]="busy" (click)="removing = undefined">
+                取消</button
+              ><button
+                class="delete-confirm-button"
+                [disabled]="busy"
+                (click)="run(s, 'delete')"
+              >
+                确认删除
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </div>
+  @if (data.settings.folder) {
+    <p class="ui-hint">
+      当前账户有
+      <a class="ui-text-link" routerLink="/settings/library">默认上传分组</a
+      >，ShareX 会优先使用其分组规则。
+    </p>
+  }
+}
+@if (admin && !editing) {
+  @if (!adding) {
+    <h2 class="ui-subhead">连接新存储</h2>
+  }
+  <div class="ui-types">
+    @for (t of types; track t.kind) {
+      <button
+        (click)="startStorage(t.kind)"
+        [disabled]="busy"
+        [attr.aria-pressed]="adding && store.kind === t.kind"
+      >
+        <lucide-icon [name]="t.icon" />
+        <div>
+          <strong>{{ t.name }}</strong>
+          <p>{{ t.label }}</p>
+        </div>
+        <lucide-icon
+          class="type-end"
+          [name]="adding && store.kind === t.kind ? 'check' : 'plus'"
+        />
+      </button>
+    }
+  </div>
+}
+@if (adding) {
+  <form
+    (ngSubmit)="submit()"
+    class="ui-storage"
+    (input)="testedForm = error = ''"
+    (change)="testedForm = error = ''"
+  >
+    @if (locked) {
+      <p class="ui-hint intro locked">
+        此位置已有文件。为保留图片访问，目录和目标地址已锁定。更换位置时请添加新存储，再从图库迁移。
+      </p>
+    }
+    <fieldset class="ui-block ui-form" [disabled]="busy">
+      <div class="px-fields">
+        <label class="px-field"
+          >存储名称<input
+            name="name"
+            [(ngModel)]="store.name"
+            maxlength="80"
+            placeholder="例如 家庭 NAS"
+            required
+        /></label>
+        <label class="px-field"
+          >目录前缀<input
+            name="prefix"
+            [readonly]="locked"
+            pattern="[a-zA-Z0-9_\-]+"
+            [(ngModel)]="store.prefix"
+            maxlength="100"
+            required
+        /></label>
+      </div>
+      @if (store.kind === 'local') {
+        <p>
+          使用后端 PICSUR_STORAGE_ROOT 指定的目录。使用 SMB 时，先把 NAS
+          共享挂载到该位置。
+        </p>
+      } @else {
+        <label class="px-field"
+          >{{ store.kind === 'webdav' ? 'WebDAV 目录地址' : 'S3 服务端点'
+          }}<input
+            name="endpoint"
+            [readonly]="locked"
+            type="url"
+            autocomplete="off"
+            [placeholder]="
+              store.kind === 'webdav'
+                ? 'https://nas.example.com:5006/photos/'
+                : 'https://s3.example.com'
+            "
+            [(ngModel)]="store.endpoint"
+            required
+        /></label>
+        @if (store.kind === 's3') {
+          <div class="px-fields">
+            <label class="px-field"
+              >区域<input
+                name="region"
+                [(ngModel)]="store.region"
+                required /></label
+            ><label class="px-field"
+              >存储桶<input
+                name="bucket"
+                [readonly]="locked"
+                [(ngModel)]="store.bucket"
+                required
+            /></label>
+          </div>
+        }
+        <div class="px-fields">
+          <label class="px-field"
+            >{{ store.kind === 'webdav' ? '用户名' : 'Access Key'
+            }}<input
+              name="access"
+              autocomplete="off"
+              [(ngModel)]="store.access"
+              required
+          /></label>
+          <label class="px-field"
+            >{{ store.kind === 'webdav' ? '密码或应用密码' : 'Secret Key'
+            }}<input
+              name="secret"
+              type="password"
+              autocomplete="new-password"
+              [(ngModel)]="store.secret"
+              [required]="!sameTarget"
+              [placeholder]="
+                sameTarget
+                  ? '留空保留原有凭据'
+                  : editing
+                    ? '连接信息已更改，请重新输入'
+                    : ''
+              "
+          /></label>
+        </div>
+        @if (store.kind === 's3') {
+          <label class="px-option"
+            ><input
+              name="pathStyle"
+              [disabled]="locked"
+              type="checkbox"
+              [(ngModel)]="store.pathStyle"
+            />路径式访问</label
+          >
+        }
+        @if (store.kind === 'webdav') {
+          <p>
+            填写已存在的 WebDAV 目录，使用基本认证。建议使用 HTTPS
+            和专用应用密码。
+          </p>
+        }
+        <p>连接凭据由后端使用 PICSUR_STORAGE_KEY 加密保存。</p>
+      }
+    </fieldset>
+    @if (testedForm || error) {
+      <div
+        class="px-notice test-result"
+        [class.px-danger]="error"
+        role="status"
+      >
+        <lucide-icon [name]="error ? 'circle-alert' : 'check'" />{{
+          error || testedForm
+        }}
+      </div>
+    }
+    <p class="ui-hint">
+      测试时会写入、读回并删除一个临时文件。保存前会再次验证。
+    </p>
+    <div class="ui-actions">
+      <button
+        type="button"
+        class="px-bordered"
+        (click)="submit(true)"
+        [disabled]="!canTest"
+      >
+        <lucide-icon name="plug-zap" />{{
+          pending === 'probe' ? '测试中…' : '测试连接'
+        }}
+      </button>
+      <button type="button" [disabled]="busy" (click)="cancel()">取消</button>
+      <button type="submit" class="px-main" [disabled]="!canSave">
+        {{
+          pending === 'save' ? '正在验证…' : editing ? '保存更改' : '测试并保存'
+        }}
+      </button>
+    </div>
+  </form>
+} @else {
+  <p class="ui-hint">
+    前往
+    <a class="ui-text-link" routerLink="/settings/groups">分组与防盗链</a>
+    分配存储。若要迁移旧图，请在图库中选择「移动」。
+  </p>
+}

@@ -1,3 +1,8 @@
+import {
+  GalleryEdit,
+  GalleryResult,
+} from 'picsur-shared/dist/dto/api/gallery.dto';
+import { ApiService } from '../../../services/api/api.service';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { AutoUnsubscribe } from 'ngx-auto-unsubscribe-decorator';
@@ -47,7 +52,15 @@ export class ViewSpeeddialComponent implements OnInit {
     return this.metadata?.user ?? null;
   }
 
+  get own() {
+    return (
+      !!this.user &&
+      this.user.id === this.userService.snapshot?.id &&
+      this.permissionService.snapshot.includes(Permission.ImageManage)
+    );
+  }
   constructor(
+    private api: ApiService,
     private readonly permissionService: PermissionService,
     private readonly downloadService: DownloadService,
     private readonly errorService: ErrorService,
@@ -109,29 +122,35 @@ export class ViewSpeeddialComponent implements OnInit {
     if (this.image === null) return;
 
     const pressedButton = await this.dialogService.showDialog({
-      title: `Are you sure you want to delete the image?`,
-      description: 'This action cannot be undone.',
+      title: `确定删除这张图片吗？`,
+      description: this.own
+        ? '图片会移入回收站，原链接将暂停访问。'
+        : '你正在永久删除其他用户的图片，此操作无法撤销。',
       buttons: [
         {
           name: 'cancel',
-          text: 'Cancel',
+          text: '取消',
         },
         {
           color: 'warn',
           name: 'delete',
-          text: 'Delete',
+          text: this.own ? '移入回收站' : '永久删除',
         },
       ],
     });
 
     if (pressedButton === 'delete') {
-      const result = await this.imageService.DeleteImage(this.image.id);
+      const result = this.own
+        ? await this.api.post(GalleryEdit, GalleryResult, '/api/gallery/edit', {
+            action: { type: 'trash', ids: [this.image.id], restore: false },
+          }).result
+        : await this.imageService.DeleteImage(this.image.id);
       if (HasFailed(result))
         return this.errorService.showFailure(result, this.logger);
 
-      this.errorService.success('Image deleted');
+      this.errorService.success(this.own ? '图片已移入回收站' : '图片已删除');
 
-      this.router.navigate(['/']);
+      this.router.navigate(['/images/1']);
     }
   }
 

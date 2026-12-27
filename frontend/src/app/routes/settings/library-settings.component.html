@@ -1,0 +1,220 @@
+@if (error || message) {
+  <div class="px-notice" [class.px-danger]="error" role="status">
+    <lucide-icon [name]="error ? 'circle-alert' : 'check'" />{{
+      error || message
+    }}
+  </div>
+}
+@if (info; as data) {
+  @switch (page) {
+    @case ('library') {
+      <div class="ui-heading"><h1>上传与回收站</h1></div>
+      <div class="ui-block">
+        <label class="ui-row"
+          ><div>
+            <strong>默认上传分组</strong>
+            <p>包括 ShareX 和未指定分组的 API 上传。</p>
+          </div>
+          <select [(ngModel)]="data.settings.folder">
+            <option [ngValue]="null">未分组</option>
+            @for (g of sorted; track g.id) {
+              <option [value]="g.id">{{ prefs(g.id).path }}</option>
+            }
+          </select></label
+        >
+        <div class="ui-row">
+          <div>
+            <strong>当前上传规则</strong>
+            <p>
+              {{ provider(prefs(data.settings.folder).storage) }} ·
+              {{ formatLabels[prefs(data.settings.folder).format] }} ·
+              {{ policyLabels[prefs(data.settings.folder).policy.mode] }}
+            </p>
+          </div>
+          <a routerLink="/settings/groups">管理分组</a>
+        </div>
+        @if (original !== undefined) {
+          <label class="ui-row"
+            ><div>
+              <strong>保留上传原图</strong>
+              <p>额外保存原文件，可能包含 EXIF 位置信息，并占用更多空间。</p>
+            </div>
+            <input
+              type="checkbox"
+              class="ui-toggle"
+              [ngModel]="keepOriginal ?? original"
+              (ngModelChange)="keepOriginal = $event"
+          /></label>
+        }
+        <label class="ui-row"
+          ><div>
+            <strong>自动去重</strong>
+            <p>同一账户、同一存储中的相同文件共用一份数据，保留独立链接。</p>
+          </div>
+          <input
+            type="checkbox"
+            class="ui-toggle"
+            [(ngModel)]="data.settings.dedup"
+        /></label>
+        <label class="ui-row"
+          ><div>
+            <strong>回收站保留时间</strong>
+            <p>到期后自动清理，原有图片的到期时间仍然生效。</p>
+          </div>
+          <select [(ngModel)]="data.settings.days">
+            @for (d of [7, 30, 90]; track d) {
+              <option [ngValue]="d">{{ d }} 天</option>
+            }
+          </select></label
+        >
+      </div>
+      <div class="ui-actions">
+        <button class="px-main" [disabled]="busy" (click)="save()">
+          保存设置
+        </button>
+      </div>
+    }
+    @case ('storage') {
+      <storage-settings [data]="data" [admin]="admin" (changed)="load()" />
+    }
+    @case ('groups') {
+      <div class="ui-heading">
+        @if (editing) {
+          <button class="px-icon" aria-label="返回" (click)="cancel()">
+            <lucide-icon name="arrow-left" />
+          </button>
+        }
+        <h1>
+          {{ editing ? (draft.id ? '分组设置' : '新建分组') : '分组与防盗链' }}
+        </h1>
+        @if (!editing) {
+          <button class="px-main" (click)="startGroup()">
+            <lucide-icon name="plus" />新建分组
+          </button>
+        }
+      </div>
+      @if (!editing) {
+        <div class="ui-block">
+          @for (g of sorted; track g.id) {
+            <div class="ui-row">
+              <div class="ui-cell">
+                <span class="ui-symbol"><lucide-icon name="folder" /></span>
+                <div>
+                  <strong>{{ prefs(g.id).path }}</strong>
+                  <p>
+                    {{ provider(prefs(g.id).storage) }} ·
+                    {{ formatLabels[prefs(g.id).format] }} ·
+                    {{ policyLabels[prefs(g.id).policy.mode] }}
+                  </p>
+                </div>
+              </div>
+              <button class="px-bordered" (click)="startGroup(g)">
+                <lucide-icon name="pencil" />编辑
+              </button>
+            </div>
+          } @empty {
+            <div class="px-blank">
+              还没有分组，创建后可独立设置存储与访问权限。
+            </div>
+          }
+        </div>
+        <p class="ui-hint">
+          这里显示每个分组实际使用的规则。子分组可分别继承或覆盖上级设置。
+        </p>
+      } @else {
+        <form (ngSubmit)="save()">
+          <fieldset class="ui-block ui-form" [disabled]="busy">
+            <div class="px-fields">
+              <label class="px-field"
+                >上级目录<select
+                  name="parent"
+                  [(ngModel)]="draft.parent"
+                  [disabled]="!!draft.id"
+                >
+                  <option [ngValue]="null">我的图片库</option>
+                  @for (g of sorted; track g.id) {
+                    <option [value]="g.id">{{ prefs(g.id).path }}</option>
+                  }
+                </select></label
+              >
+              <label class="px-field"
+                >分组名称<input
+                  name="name"
+                  maxlength="80"
+                  [(ngModel)]="draft.name"
+                  required
+              /></label>
+            </div>
+            <div class="px-fields">
+              <label class="px-field"
+                >存储位置<select name="storage" [(ngModel)]="draft.storage">
+                  <option [ngValue]="null">
+                    继承 · {{ provider(prefs(draft.parent).storage) }}
+                  </option>
+                  @for (s of data.stores; track s.id) {
+                    <option [value]="s.id">{{ s.name }}</option>
+                  }
+                </select></label
+              >
+              <label class="px-field"
+                >图片格式<select name="format" [(ngModel)]="draft.format">
+                  <option [ngValue]="null">
+                    继承 · {{ formatLabels[prefs(draft.parent).format] }}
+                  </option>
+                  @for (k of formatLabels | keyvalue; track k.key) {
+                    <option [value]="k.key">{{ k.value }}</option>
+                  }
+                </select></label
+              >
+            </div>
+            @if (draft.format === 'original') {
+              <p>原始文件可能保留 EXIF 位置信息。</p>
+            }
+            <label class="px-field"
+              >防盗链策略<select name="mode" [(ngModel)]="mode">
+                <option value="inherit">
+                  继承 · {{ policyLabels[prefs(draft.parent).policy.mode] }}
+                </option>
+                @for (k of policyLabels | keyvalue; track k.key) {
+                  <option [value]="k.key">{{ k.value }}</option>
+                }
+              </select></label
+            >
+            @if (mode === 'allow' || mode === 'deny') {
+              <label class="px-field"
+                >来源域名（逗号分隔）<input
+                  name="domains"
+                  [(ngModel)]="domains"
+                  placeholder="blog.example.com, *.example.org"
+              /></label>
+              <label class="px-option"
+                ><input
+                  name="empty"
+                  type="checkbox"
+                  [(ngModel)]="allowEmpty"
+                />允许空 Referer（包括部分直接访问）</label
+              >
+            }
+            <p>
+              存储与格式只影响后续上传。访问策略会应用到所有继承它的图片，收紧权限后请刷新
+              CDN 缓存。「仅自己」会暂停分享链接。
+            </p>
+          </fieldset>
+          <div class="ui-actions">
+            <button type="button" (click)="cancel()" [disabled]="busy">
+              取消</button
+            ><button
+              type="submit"
+              class="px-main"
+              [disabled]="!draft.name.trim() || busy"
+            >
+              保存分组
+            </button>
+          </div>
+        </form>
+      }
+    }
+  }
+} @else if (!error) {
+  <div class="px-blank">正在读取设置…</div>
+}

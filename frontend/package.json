@@ -48,6 +48,7 @@
     "browserslist": "^4.24.2",
     "caniuse-lite": "^1.0.30001675",
     "fuse.js": "^7.0.0",
+    "lucide-angular": "0.468.0",
     "material-icons": "^1.13.12",
     "moment": "^2.30.1",
     "ngx-auto-unsubscribe-decorator": "^1.1.0",

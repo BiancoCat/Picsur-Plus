@@ -4,22 +4,22 @@ import { fileTypeFromBuffer, FileTypeResult } from 'file-type';
 import { ImageRequestParams } from 'picsur-shared/dist/dto/api/image.dto';
 import { ImageEntryVariant } from 'picsur-shared/dist/dto/image-entry-variant.enum';
 import {
-    AnimFileType,
-    FileType,
-    ImageFileType,
-    Mime2FileType,
+  AnimFileType,
+  FileType,
+  ImageFileType,
+  Mime2FileType,
 } from 'picsur-shared/dist/dto/mimes.dto';
 import { SysPreference } from 'picsur-shared/dist/dto/sys-preferences.enum';
 import { UsrPreference } from 'picsur-shared/dist/dto/usr-preferences.enum';
 import {
-    AsyncFailable,
-    Fail,
-    FT,
-    HasFailed,
+  AsyncFailable,
+  Fail,
+  FT,
+  HasFailed,
 } from 'picsur-shared/dist/types/failable';
 import { FindResult } from 'picsur-shared/dist/types/find-result';
 import { ParseFileType } from 'picsur-shared/dist/util/parse-mime';
-import { IsQOI } from 'qoi-img';
+const IsQOI = (data: Buffer) => data.subarray(0, 4).equals(Buffer.from('qoif'));
 import { ImageDBService } from '../../collections/image-db/image-db.service.js';
 import { ImageFileDBService } from '../../collections/image-db/image-file-db.service.js';
 import { SysPreferenceDbService } from '../../collections/preference-db/sys-preference-db.service.js';
@@ -32,11 +32,14 @@ import { ImageConverterService } from './image-converter.service.js';
 import { ImageProcessorService } from './image-processor.service.js';
 import { WebPInfo } from './webpinfo/webpinfo.js';
 
+import { GalleryService } from '../../collections/image-db/gallery.service.js';
+import { inherited } from 'picsur-shared/dist/dto/api/gallery.dto';
 @Injectable()
 export class ImageManagerService {
   private readonly logger = new Logger(ImageManagerService.name);
 
   constructor(
+    private readonly gallery: GalleryService,
     private readonly imagesService: ImageDBService,
     private readonly imageFilesService: ImageFileDBService,
     private readonly processService: ImageProcessorService,
@@ -89,6 +92,7 @@ export class ImageManagerService {
     filename: string,
     image: Buffer,
     withDeleteKey: boolean,
+    folder?: string,
   ): AsyncFailable<EImageBackend> {
     const fileType = await this.getFileTypeFromBuffer(image);
     if (HasFailed(fileType)) return fileType;
@@ -100,8 +104,23 @@ export class ImageManagerService {
     );
     if (HasFailed(keepOriginal)) return keepOriginal;
 
-    // Process
-    const processResult = await this.processService.process(image, fileType);
+    folder =
+      folder === 'none'
+        ? undefined
+        : (folder ?? (await this.gallery.defaultFolder(userid)));
+    const groups = folder ? await this.gallery.groups(userid) : [];
+    if (folder !== undefined && !groups.some((g) => g.id === folder))
+      return Fail(FT.NotFound, '分组不存在');
+    const prefs = inherited(
+      groups,
+      folder ?? null,
+      await this.gallery.defaultStorage(),
+    );
+    const processResult = await this.processService.process(
+      image,
+      fileType,
+      prefs.format,
+    );
     if (HasFailed(processResult)) return processResult;
 
     // Strip extension from filename
@@ -111,33 +130,15 @@ export class ImageManagerService {
       return filename.substring(0, index);
     })();
 
-    // Save processed to db
-    const imageEntity = await this.imagesService.create(
+    return this.imageFilesService.upload(
       userid,
       name,
       withDeleteKey,
+      folder ?? null,
+      prefs.storage,
+      processResult,
+      keepOriginal ? { image, filetype: fileType.identifier } : undefined,
     );
-    if (HasFailed(imageEntity)) return imageEntity;
-
-    const imageFileEntity = await this.imageFilesService.setFile(
-      imageEntity.id,
-      ImageEntryVariant.MASTER,
-      processResult.image,
-      processResult.filetype,
-    );
-    if (HasFailed(imageFileEntity)) return imageFileEntity;
-
-    if (keepOriginal) {
-      const originalFileEntity = await this.imageFilesService.setFile(
-        imageEntity.id,
-        ImageEntryVariant.ORIGINAL,
-        image,
-        fileType.identifier,
-      );
-      if (HasFailed(originalFileEntity)) return originalFileEntity;
-    }
-
-    return imageEntity;
   }
 
   public async getConverted(
@@ -156,7 +157,7 @@ export class ImageManagerService {
     if (HasFailed(allow_editing)) return allow_editing;
 
     return MutexFallBack(
-      converted_key,
+      imageId + converted_key,
       () => {
         return this.imageFilesService.getDerivative(imageId, converted_key);
       },

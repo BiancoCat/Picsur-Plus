@@ -13,14 +13,14 @@ export const CreateRoleNameError = (
   const error = errorsToError(errors);
   switch (error) {
     case 'required':
-      return 'Role name is required';
+      return '请输入角色名';
     case 'minlength':
-      return 'Role name is too short';
+      return '角色名过短';
     case 'maxlength':
-      return 'Role name is too long';
+      return '角色名过长';
     case 'pattern':
-      return 'Role name can only contain letters and numbers';
+      return '角色名只能包含字母和数字';
     default:
-      return 'Invalid role name';
+      return '角色名无效';
   }
 };

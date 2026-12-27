@@ -1,25 +1,19 @@
-<mat-form-field
-  [appearance]="appearance"
-  [color]="color"
-  [subscriptSizing]="subscriptSizing"
->
-  <mat-label>{{ label }}</mat-label>
-  <input
-    matInput
-    [value]="value"
-    readonly="readonly"
-    [type]="hidden ? 'password' : 'text'"
-  />
-  <button
-    *ngIf="showHideButton"
-    mat-icon-button
-    matSuffix
-    [attr.aria-label]="'Hide'"
-    (click)="toggleHide()"
-  >
-    <mat-icon>{{ hidden ? 'visibility_off' : 'visibility' }}</mat-icon>
-  </button>
-  <button mat-icon-button matSuffix [attr.aria-label]="'Copy'" (click)="copy()">
-    <mat-icon>content_copy</mat-icon>
-  </button>
-</mat-form-field>
+<div class="px-field">
+  <span>{{ label }}</span>
+  <div class="copy">
+    <input
+      [attr.aria-label]="label"
+      readonly
+      [value]="value"
+      [type]="hidden ? 'password' : 'text'"
+      (focus)="input.select()"
+      #input
+    />
+    @if (showHideButton) {
+      <button type="button" (click)="toggleHide()">
+        {{ hidden ? '显示' : '隐藏' }}
+      </button>
+    }
+    <button type="button" (click)="copy()">复制</button>
+  </div>
+</div>

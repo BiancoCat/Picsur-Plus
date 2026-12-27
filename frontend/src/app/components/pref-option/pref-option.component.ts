@@ -29,7 +29,10 @@ export class PrefOptionComponent implements OnInit {
   private pref: DecodedPref;
   @Input('pref') set prefSet(pref: DecodedPref) {
     this.pref = pref;
-    this.formControl.setValue(pref.value);
+    this.formControl.setValue(pref.value, { emitEvent: false });
+  }
+  get sensitive() {
+    return this.name === 'JWT 签名密钥';
   }
   get type() {
     return this.pref.type;
@@ -56,7 +59,7 @@ export class PrefOptionComponent implements OnInit {
       if (errors['error']) {
         return errors['error'];
       }
-      return 'Invalid value';
+      return '无效值';
     }
     return '';
   }
@@ -67,7 +70,7 @@ export class PrefOptionComponent implements OnInit {
     const result = this.validator.safeParse(control.value);
 
     if (!result.success) {
-      return { error: result.error.issues[0]?.message ?? 'Invalid value' };
+      return { error: result.error.issues[0]?.message ?? '无效值' };
     }
 
     return null;
@@ -76,16 +79,7 @@ export class PrefOptionComponent implements OnInit {
   private async updatePreference(value: PrefValueType) {
     const result = await this.updateFunction(this.pref.key, value);
     if (!HasFailed(result)) {
-      const message =
-        this.pref.type === 'string'
-          ? `Updated ${this.name}`
-          : this.pref.type === 'number'
-            ? `Updated ${this.name}`
-            : this.pref.type === 'boolean'
-              ? value
-                ? `Enabled ${this.name}`
-                : `Disabled ${this.name}`
-              : '';
+      const message = this.name + '已保存';
       this.errorService.success(message);
     } else {
       this.errorService.showFailure(result, this.logger);

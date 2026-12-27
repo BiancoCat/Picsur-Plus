@@ -5,8 +5,10 @@ import { ImageManagerModule } from '../../managers/image/image-manager.module.js
 import { ImageManageController } from './image-manage.controller.js';
 import { ImageController } from './image.controller.js';
 
+import { ImageDBModule } from '../../collections/image-db/image-db.module.js';
+import { GalleryController } from './gallery.controller.js';
 @Module({
-  imports: [ImageManagerModule, UserDbModule, DecoratorsModule],
-  controllers: [ImageController, ImageManageController],
+  imports: [ImageDBModule, ImageManagerModule, UserDbModule, DecoratorsModule],
+  controllers: [GalleryController, ImageController, ImageManageController],
 })
 export class ImageModule {}

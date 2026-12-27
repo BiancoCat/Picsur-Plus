@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  container: storage / inline-size;
+}
+.intro {
+  margin: -5px 0 20px;
+}
+.locked {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.store-row + .store-row {
+  border-top: 1px solid var(--line);
+}
+.store-row {
+  padding: 20px 0;
+}
+.store-overview,
+.store-actions,
+.store-title,
+.delete-confirm {
+  display: flex;
+  align-items: center;
+}
+.store-overview,
+.delete-confirm {
+  justify-content: space-between;
+  gap: 15px;
+}
+.ui-cell,
+.delete-confirm > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.store-title {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.store-title strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.default-flag {
+  align-items: center;
+  gap: 3px;
+  background: var(--wash);
+  color: var(--on);
+  font-weight: 600;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.store-actions {
+  gap: 3px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.store-actions button {
+  font-size: 13px;
+  padding: 7px 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.make-default {
+  color: var(--on);
+  font-weight: 550;
+}
+.delete-confirm {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 6%, var(--paper));
+}
+.delete-confirm .px-row {
+  flex: none;
+  white-space: nowrap;
+}
+.delete-confirm-button {
+  background: #b53232;
+  color: #fff;
+}
+.ui-storage .ui-actions > .px-bordered {
+  margin-right: auto;
+}
+.ui-storage input[readonly] {
+  color: var(--dim);
+  background: var(--sidebar);
+  cursor: default;
+}
+.test-result {
+  margin-top: 16px;
+}
+@container storage (max-width:730px) {
+  .store-overview,
+  .delete-confirm {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .store-row {
+    padding: 16px 0;
+  }
+  .delete-confirm .px-row {
+    justify-content: flex-end;
+  }
+  .store-actions {
+    gap: 5px;
+  }
+  .store-actions button {
+    padding: 6px 7px;
+  }
+}
+@container storage (max-width:425px) {
+  .store-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .current button:first-child {
+    grid-column: 1 / -1;
+  }
+  .store-actions button {
+    background: var(--sidebar);
+    min-height: 38px;
+  }
+  .ui-storage .ui-actions button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .ui-storage .ui-actions {
+    gap: 5px;
+  }
+  .ui-storage .ui-actions > .px-bordered {
+    margin-right: 0;
+  }
+}
+@container storage (max-width:310px) {
+  .ui-storage .ui-actions > .px-bordered {
+    width: 100%;
+  }
+}

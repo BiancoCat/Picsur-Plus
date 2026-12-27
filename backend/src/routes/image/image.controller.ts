@@ -1,16 +1,16 @@
-import { Controller, Get, Head, Logger, Query, Res } from '@nestjs/common';
+import { Controller, Get, Head, Req, Logger, Query, Res } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { FastifyReply } from 'fastify';
 import {
-    ImageMetaResponse,
-    ImageRequestParams,
+  ImageMetaResponse,
+  ImageRequestParams,
 } from 'picsur-shared/dist/dto/api/image.dto';
 import { ImageEntryVariant } from 'picsur-shared/dist/dto/image-entry-variant.enum';
 import { FileType2Mime } from 'picsur-shared/dist/dto/mimes.dto';
 import {
-    FT,
-    IsFailure,
-    ThrowIfFailed,
+  FT,
+  IsFailure,
+  ThrowIfFailed,
 } from 'picsur-shared/dist/types/failable';
 import { UserDbService } from '../../collections/user-db/user-db.service.js';
 import { ImageFullIdParam } from '../../decorators/image-id/image-full-id.decorator.js';
@@ -23,6 +23,8 @@ import { Permission } from '../../models/constants/permissions.const.js';
 import { EUserBackend2EUser } from '../../models/transformers/user.transformer.js';
 import { BrandMessageType, GetBrandMessage } from '../../util/branding.js';
 
+import type AuthFastifyRequest from '../../models/interfaces/authrequest.dto.js';
+import { GalleryService } from '../../collections/image-db/gallery.service.js';
 // This is the only controller with CORS enabled
 @Controller('i')
 @RequiredPermissions(Permission.ImageView)
@@ -31,15 +33,33 @@ export class ImageController {
   private readonly logger = new Logger(ImageController.name);
 
   constructor(
+    private readonly gallery: GalleryService,
     private readonly imagesService: ImageManagerService,
     private readonly userService: UserDbService,
   ) {}
 
+  private async authorize(
+    req: AuthFastifyRequest,
+    res: FastifyReply,
+    id: string,
+    share?: string,
+  ) {
+    const cache = await this.gallery.access(
+      id,
+      req.user.username === 'guest' ? '' : req.user.id,
+      req.headers.referer,
+      share,
+    );
+    if (cache) res.header('Cache-Control', 'public, max-age=60, s-maxage=300');
+  }
   @Head(':id')
   async headImage(
+    @Req() req: AuthFastifyRequest,
+    @Query('share') share: string | undefined,
     @Res({ passthrough: true }) res: FastifyReply,
     @ImageFullIdParam() fullid: ImageFullId,
   ) {
+    await this.authorize(req, res, fullid.id, share);
     if (fullid.variant === ImageEntryVariant.ORIGINAL) {
       const filetype = ThrowIfFailed(
         await this.imagesService.getOriginalFileType(fullid.id),
@@ -54,12 +74,15 @@ export class ImageController {
 
   @Get(':id')
   async getImage(
+    @Req() req: AuthFastifyRequest,
+    @Query('share') share: string | undefined,
     // Usually passthrough is for manually sending the response,
     // But we need it here to set the mime type
     @Res({ passthrough: true }) res: FastifyReply,
     @ImageFullIdParam() fullid: ImageFullId,
     @Query() params: ImageRequestParams,
   ): Promise<Buffer> {
+    await this.authorize(req, res, fullid.id, share);
     try {
       if (fullid.variant === ImageEntryVariant.ORIGINAL) {
         const image = ThrowIfFailed(
@@ -93,7 +116,15 @@ export class ImageController {
 
   @Get('meta/:id')
   @Returns(ImageMetaResponse)
-  async getImageMeta(@ImageIdParam() id: string): Promise<ImageMetaResponse> {
+  async getImageMeta(
+    @Req() req: AuthFastifyRequest,
+    @ImageIdParam() id: string,
+  ): Promise<ImageMetaResponse> {
+    await this.gallery.access(
+      id,
+      req.user.username === 'guest' ? '' : req.user.id,
+      req.headers.referer,
+    );
     const image = ThrowIfFailed(await this.imagesService.findOne(id));
 
     const [fileMimesRes, imageUserRes] = await Promise.all([

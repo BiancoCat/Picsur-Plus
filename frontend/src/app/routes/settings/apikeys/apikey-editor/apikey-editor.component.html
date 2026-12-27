@@ -1,5 +1,9 @@
-<mat-form-field class="editfield" appearance="outline" color="primary">
-  <mat-label>Name</mat-label>
-  <input matInput [formControl]="field" (change)="update()" />
-  <mat-error *ngIf="field.invalid">{{ getErrorMessage() }}</mat-error>
-</mat-form-field>
+<input
+  class="ui-input"
+  aria-label="密钥名称"
+  [formControl]="field"
+  (change)="update()"
+/>
+@if (field.invalid) {
+  <span class="ui-invalid">{{ getErrorMessage() }}</span>
+}

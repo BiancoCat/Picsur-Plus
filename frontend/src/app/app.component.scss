@@ -1,24 +1,12 @@
-.grow-full {
-  flex-grow: 1;
+:host {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  container: gallery / inline-size;
 }
-
-.relative {
-  position: relative;
-}
-
-.header-spacer {
-  height: 64px;
-  margin-bottom: 32px;
-  flex-shrink: 0; // why, what, wtf flexbox
-}
-
-.sidenav-nav {
-  margin-top: 64px;
-  min-width: 10rem;
-}
-
-.sidenav-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+app-header {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }

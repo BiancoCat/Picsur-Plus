@@ -1,85 +1,71 @@
-<mat-toolbar>
-  <mat-progress-bar
-    *ngIf="loading"
-    class="loading-bar"
-    mode="indeterminate"
-    color="accent"
-  ></mat-progress-bar>
-
-  <button
-    *ngIf="_enableHamburger"
-    class="me-3"
-    mat-icon-button
-    (click)="onHamburgerClick.emit()"
+<header class="px-bar">
+  @if (gallery || settings) {
+    <button
+      class="px-mobile px-icon"
+      (click)="workspace.menu = !workspace.menu"
+      aria-label="菜单"
+      [attr.aria-expanded]="workspace.menu"
+    >
+      <lucide-icon [name]="workspace.menu ? 'x' : 'menu'" />
+    </button>
+  }
+  <a
+    class="px-brand"
+    [routerLink]="home"
+    (click)="resetGallery()"
+    aria-label="Picsur 首页"
+    ><img
+      src="/assets/branding/logo/picsur.svg"
+      width="33"
+      height="33"
+      alt=""
+    /><b>Picsur</b></a
   >
-    <mat-icon>menu</mat-icon>
-  </button>
-
-  <a [routerLink]="['/']" class="logo text-link">
-    <div class="svg-logo">
-      <img src="/assets/branding/logo/picsur.svg" alt="Picsur Icon Logo" />
-    </div>
-    <div class="svg-logo-text">
-      <img
-        src="/assets/branding/text/picsur_light.svg"
-        class="ms-3 d-none d-sm-block"
-        alt="Picsur Text Logo"
-      />
-    </div>
-  </a>
-
-  <span class="spacer"></span>
-
+  <nav aria-label="主导航">
+    @if (can(permission.ImageManage)) {
+      <a
+        [routerLink]="home"
+        (click)="resetGallery()"
+        [class.current]="gallery || router.url.startsWith('/view')"
+        aria-label="图库"
+        ><lucide-icon name="images" /><span>图库</span></a
+      >
+    }
+    @if (can(permission.Settings) || can(permission.ImageManage)) {
+      <a
+        [routerLink]="
+          can(permission.Settings) ? '/settings' : '/settings/library'
+        "
+        [class.current]="settings"
+        aria-label="设置"
+        ><lucide-icon name="settings" /><span>设置</span></a
+      >
+    }
+  </nav>
+  <div class="px-fill"></div>
   <button
-    matTooltip="Upload an image"
-    *ngIf="canUpload"
-    mat-icon-button
-    class="me-3"
-    (click)="doUpload()"
+    class="px-icon"
+    [attr.aria-label]="workspace.dark ? '切换浅色' : '切换深色'"
+    (click)="workspace.setTheme(workspace.dark ? 'light' : 'dark')"
   >
-    <mat-icon fontSet="material-icons-outlined">upload</mat-icon>
+    <lucide-icon [name]="workspace.dark ? 'sun' : 'moon'" />
   </button>
-
-  <button
-    [matTooltip]="canRegister ? 'Login or Register' : 'Login to your account'"
-    *ngIf="!isLoggedIn && canLogIn"
-    mat-stroked-button
-    (click)="doLogin()"
-  >
-    LOGIN
-  </button>
-
-  <!-- <span *ngIf="isLoggedIn" class="me-3 d-none d-sm-block">
-    {{ user?.username }}
-  </span> -->
-  <button
-    matTooltip="Your account"
-    *ngIf="isLoggedIn"
-    mat-icon-button
-    [matMenuTriggerFor]="menu"
-  >
-    <mat-icon fontSet="material-icons-outlined">account_circle</mat-icon>
-  </button>
-
-  <mat-menu #menu="matMenu" xPosition="before">
-    <ng-template matMenuContent>
-      <span>
-        <div class="menu-username center-horizontally">
-          <h2 class="mat-typography">{{ user?.username }}</h2>
-        </div>
-      </span>
-      <button *ngIf="canUpload" mat-menu-item (click)="doImages()">
-        <mat-icon fontSet="material-icons-outlined">image</mat-icon>
-        <span>My Images</span>
-      </button>
-      <button *ngIf="canAccessSettings" mat-menu-item (click)="doSettings()">
-        <mat-icon fontSet="material-icons-outlined">settings</mat-icon>
-        <span>Settings</span>
-      </button>
-      <button mat-menu-item (click)="doLogout()">
-        <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
-        <span>Logout</span>
-      </button>
-    </ng-template>
-  </mat-menu>
-</mat-toolbar>
+  @if (
+    !user.snapshot &&
+    can(permission.UserLogin) &&
+    !router.url.startsWith('/user/login')
+  ) {
+    <a routerLink="/user/login" class="signin"
+      ><lucide-icon name="log-in" />登录</a
+    >
+  }
+  @if (
+    can(permission.ImageUpload) &&
+    !router.url.startsWith('/user/') &&
+    !router.url.startsWith('/upload')
+  ) {
+    <button class="px-main" (click)="upload()" aria-label="上传图片">
+      <lucide-icon name="upload" /><span>上传图片</span>
+    </button>
+  }
+</header>

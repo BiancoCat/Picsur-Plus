@@ -1,10 +1,97 @@
-picsur-img {
-  margin-top: 1em;
-  margin-bottom: 0.5em;
+:host {
+  display: block;
+  container: gallery / inline-size;
 }
-
-// add 1em margin left to each non-first button in
-
-mat-card-actions > :not(:first-of-type) {
-  margin-left: 1em;
+.px-deleted {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--dim);
+}
+.px-folders {
+  overflow: auto;
+  min-height: 44px;
+}
+.px-tree {
+  min-width: 135px;
+}
+.px-tree .px-fill,
+.px-bottom .px-fill {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.px-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 145px;
+  border: 1.5px dashed var(--on);
+  color: var(--on);
+  background: var(--wash);
+  border-radius: 14px;
+}
+.px-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.px-drop:focus-within {
+  outline: 2px solid var(--accent);
+}
+.px-field {
+  margin-top: 12px;
+}
+.px-fields .px-field {
+  margin-top: 0;
+}
+.px-panel .px-guide {
+  margin-top: 12px;
+}
+.px-panel fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.px-info .px-small {
+  width: 82px;
+  aspect-ratio: 1.45;
+  border-radius: 8px;
+}
+.px-gallery .px-panel .px-preview {
+  aspect-ratio: 1.8;
+  background: var(--sidebar);
+}
+.px-panel .px-line span,
+.px-panel input {
+  user-select: text;
+}
+.px-gallery a {
+  color: var(--on);
+  text-decoration: none;
+  padding: 5px;
+}
+.px-gallery a:hover {
+  text-decoration: underline;
+}
+.px-gallery .px-heading h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.px-gallery .px-bar .px-brand {
+  padding: 0;
+  background: none;
+}
+.px-gallery .px-notice {
+  overflow-wrap: anywhere;
+}
+.px-gallery[aria-busy='true'] button {
+  pointer-events: none;
 }

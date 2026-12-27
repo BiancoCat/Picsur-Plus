@@ -1,14 +1,45 @@
-<div class="content-border">
-  <my-dropzone *ngIf="canUpload">
-    <input type="file" fileInput [formControl]="fileControl" />
-    <div class="centered">
-      <h1>Upload Image</h1>
-      <p>Drag and drop / paste an image here, or click to select an image</p>
-    </div>
-  </my-dropzone>
-
-  <div class="centered" *ngIf="!canUpload">
-    <h1><a routerLink="/user/login">Please log in</a></h1>
-    <p>You do not yet have permission to upload</p>
+<main class="ui-home">
+  <div class="upload-target">
+    @if (canUpload) {
+      <my-dropzone
+        ><input
+          type="file"
+          fileInput
+          [formControl]="fileControl"
+          accept="image/*"
+          aria-label="选择图片"
+        />
+        <div class="upload-call">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M3 17l6-6 4 4 2-2 5 5M20 2v6m-3-3h6"
+            />
+            <circle cx="8" cy="8" r="1" />
+          </svg>
+          <h1>上传图片</h1>
+          <p>拖入图片，或使用 Ctrl + V 粘贴截图</p>
+          <button type="button" class="px-main">选择图片</button>
+        </div></my-dropzone
+      >
+    } @else {
+      <div class="upload-call">
+        <img
+          src="/assets/branding/logo/picsur.svg"
+          alt=""
+          width="58"
+          height="58"
+        />
+        <h1>你的 Picsur 图库</h1>
+        <p>登录后上传、整理和分享图片</p>
+        <a class="px-main" routerLink="/user/login">登录 Picsur</a>
+      </div>
+    }
   </div>
-</div>
+</main>

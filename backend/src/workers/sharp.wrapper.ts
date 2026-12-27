@@ -21,8 +21,8 @@ import {
 } from './sharp/sharp.message.js';
 import { SharpResult } from './sharp/universal-sharp.js';
 
-const moduleURL = new URL(import.meta.url);
-const __dirname = dirname(moduleURL.pathname);
+import { fileURLToPath } from 'node:url';
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export class SharpWrapper {
   private readonly workerID: number = Math.floor(Math.random() * 100000);

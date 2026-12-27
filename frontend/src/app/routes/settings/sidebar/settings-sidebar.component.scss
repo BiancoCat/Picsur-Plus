@@ -1,3 +1,35 @@
-a {
-  margin-right: 1rem;
+nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+nav .px-section:first-child {
+  margin-top: 3px;
+}
+a.px-nav {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  border-radius: 8px;
+  margin: 2px 0;
+  text-decoration: none;
+}
+a.px-nav:hover {
+  background: var(--soft);
+}
+a.px-nav.px-active {
+  color: var(--on);
+  background: var(--wash);
+  font-weight: 600;
+}
+.px-bottom .px-fill {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings-body {
+  max-width: 880px;
+  margin: 0 auto;
+}
+:host {
+  display: block;
+  container: gallery / inline-size;
 }

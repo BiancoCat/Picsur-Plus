@@ -64,17 +64,17 @@ export class SettingsRolesComponent implements OnInit, AfterViewInit {
 
   async deleteRole(role: ERole) {
     const pressedButton = await this.dialogService.showDialog({
-      title: `Are you sure you want to delete ${role.name}?`,
-      description: 'This action cannot be undone.',
+      title: `确定删除角色「${role.name}」吗？`,
+      description: '删除后无法恢复。',
       buttons: [
         {
           name: 'cancel',
-          text: 'Cancel',
+          text: '取消',
         },
         {
           color: 'warn',
           name: 'delete',
-          text: 'Delete',
+          text: '删除',
         },
       ],
     });
@@ -84,7 +84,7 @@ export class SettingsRolesComponent implements OnInit, AfterViewInit {
       if (HasFailed(result)) {
         this.errorService.showFailure(result, this.logger);
       } else {
-        this.errorService.success('Role deleted');
+        this.errorService.success('角色已删除');
       }
     }
 

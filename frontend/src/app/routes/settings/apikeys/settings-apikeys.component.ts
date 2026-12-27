@@ -72,7 +72,7 @@ export class SettingsApiKeysComponent implements OnInit {
       );
     }
 
-    this.errorService.success('Api key created and copied to clipboard');
+    this.errorService.success('API 密钥已创建并复制');
   }
 
   public async copyKey(apikey: string) {
@@ -84,22 +84,22 @@ export class SettingsApiKeysComponent implements OnInit {
       );
     }
 
-    this.errorService.success('Api key copied to clipboard');
+    this.errorService.success('已复制 API 密钥');
   }
 
   public async deleteApiKey(apikeyId: string) {
     const pressedButton = await this.dialogService.showDialog({
-      title: `Are you sure you want to delete this api key?`,
-      description: 'This action cannot be undone.',
+      title: `确定删除这个 API 密钥吗？`,
+      description: '删除后无法恢复。',
       buttons: [
         {
           name: 'cancel',
-          text: 'Cancel',
+          text: '取消',
         },
         {
           color: 'warn',
           name: 'delete',
-          text: 'Delete',
+          text: '删除',
         },
       ],
     });
@@ -109,7 +109,7 @@ export class SettingsApiKeysComponent implements OnInit {
       if (HasFailed(result)) {
         this.errorService.showFailure(result, this.logger);
       } else {
-        this.errorService.success('Api key deleted');
+        this.errorService.success('API 密钥已删除');
       }
     }
 
@@ -128,7 +128,7 @@ export class SettingsApiKeysComponent implements OnInit {
     if (HasFailed(result))
       return this.errorService.showFailure(result, this.logger);
 
-    this.errorService.success('Api key name updated');
+    this.errorService.success('密钥名称已更新');
   }
 
   @AutoUnsubscribe()

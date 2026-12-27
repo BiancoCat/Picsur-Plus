@@ -51,8 +51,8 @@ const imageCacheSet = (
   res: ServerResponse,
   next: () => void,
 ) => {
-  // Set cache for a month
-  res.setHeader('Cache-Control', 'max-age=2592000');
+  // Only successfully authorised public images can opt into shared caching.
+  res.setHeader('Cache-Control', 'private, no-store');
 
   next();
 };

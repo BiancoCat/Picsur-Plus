@@ -171,7 +171,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
     if (this.hasOriginal) {
       newOptions.push({
-        value: 'Original',
+        value: '原始文件',
         key: 'original',
       });
     }

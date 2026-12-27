@@ -1,3 +1,19 @@
-mat-form-field {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.copy input {
+  flex: 1;
+  user-select: text;
+}
+.copy button {
+  color: var(--on);
+  font-weight: 550;
+  flex: none;
 }

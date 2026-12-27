@@ -83,13 +83,13 @@ export class SettingsRolesEditComponent implements OnInit {
       if (HasFailed(resultRole))
         return this.errorService.showFailure(resultRole, this.logger);
 
-      this.errorService.success('Role created');
+      this.errorService.success('角色已创建');
     } else {
       const resultRole = await this.rolesService.updateRole(data);
       if (HasFailed(resultRole))
         return this.errorService.showFailure(resultRole, this.logger);
 
-      this.errorService.success('Role updated');
+      this.errorService.success('角色已更新');
     }
 
     this.router.navigate(['/settings/roles']);

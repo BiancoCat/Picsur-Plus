@@ -1,60 +1,47 @@
-<div *ngIf="available > 0">
-  <h1>Create a ShareX target config</h1>
-
-  <p>
-    Please select an api key to associate with the ShareX target, and then the
-    preferred file format you'd like when sharing.
-  </p>
-
-  <div class="row">
-    <mat-form-field class="col-12 col-md-6 col-xl-4" appearance="outline">
-      <mat-label>Api Key</mat-label>
-      <mat-select
-        msInfiniteScroll
-        (selectionChange)="onSelectionChange($event)"
-        (infiniteScroll)="getNextBatch()"
-        [complete]="loaded === available"
+<div class="ui-heading"><h1>ShareX</h1></div>
+<div class="ui-block ui-form">
+  @if (available > 0) {
+    <p>选择上传身份与分享格式，导出的配置文件包含密钥，请妥善保管。</p>
+    <div class="px-fields">
+      <label class="px-field"
+        >API 密钥<select #current (change)="key = current.value || null">
+          <option value="">选择密钥</option>
+          @for (k of apikeys$ | async; track k.id) {
+            <option [value]="k.key">{{ k.name }}</option>
+          }
+        </select></label
       >
-        <mat-option *ngFor="let key of apikeys$ | async" [value]="key.key">{{
-          key.name
-        }}</mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field class="col-12 col-md-3 col-xl-2" appearance="outline">
-      <mat-label>Image Format</mat-label>
-      <mat-select [(value)]="selectedFormat">
-        <mat-option *ngFor="let format of formatOptions" [value]="format.key">
-          {{ format.value }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
-
-  <div class="row">
-    <div class="col">
-      <button
-        color="primary"
-        mat-raised-button
-        [disabled]="key === null"
-        (click)="onExport()"
+      <label class="px-field"
+        >输出格式<select
+          #fmt
+          [value]="selectedFormat"
+          (change)="selectedFormat = fmt.value"
+        >
+          @for (f of formatOptions; track f.key) {
+            <option [value]="f.key" [selected]="selectedFormat === f.key">
+              {{ f.value }}
+            </option>
+          }
+        </select></label
       >
-        Export Config
+    </div>
+    @if (loaded < available) {
+      <button (click)="getNextBatch()">加载更多密钥</button>
+    }
+    <div>
+      <button class="px-main" [disabled]="!key" (click)="onExport()">
+        导出 ShareX 配置
       </button>
     </div>
-  </div>
-</div>
-
-<div *ngIf="available === 0">
-  <h1>No API keys available</h1>
-  <p>You need to have at least one API key to create a ShareX target config.</p>
-
-  <button color="primary" mat-raised-button routerLink="/settings/apikeys">
-    Create an API key here
-  </button>
-</div>
-
-<div *ngIf="available < 0">
-  <h1>Loading</h1>
-  <mat-spinner></mat-spinner>
+  } @else if (available === 0) {
+    <strong>还没有 API 密钥</strong>
+    <p>请先创建一个密钥，再导出 ShareX 上传配置。</p>
+    <div>
+      <button class="px-main" routerLink="/settings/apikeys">
+        前往 API 密钥
+      </button>
+    </div>
+  } @else {
+    <p>正在读取密钥…</p>
+  }
 </div>

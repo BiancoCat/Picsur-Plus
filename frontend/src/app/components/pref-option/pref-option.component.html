@@ -1,100 +1,24 @@
-<ng-container *ngIf="type === 'string'">
-  <div class="y-center">
-    <mat-form-field appearance="outline" color="accent">
-      <mat-label>{{ name }}</mat-label>
-      <input
-        matInput
-        autocorrect="off"
-        autocapitalize="none"
-        placeholder="Empty"
-        [formControl]="formControl"
-      />
-      <!-- show tooltip on press -->
-      <button
-        mat-icon-button
-        matSuffix
-        (click)="tooltip.show()"
-        *ngIf="helpText !== ''"
-      >
-        <mat-icon
-          matSuffix
-          fontSet="material-icons-outlined"
-          #tooltip="matTooltip"
-          [matTooltip]="helpText"
-          matTooltipPosition="left"
-          matTooltipHideDelay="0"
-        >
-          help_outline
-        </mat-icon>
-      </button>
-      <mat-error *ngIf="formControl.invalid">
-        {{ getErrorMessage() }}
-      </mat-error>
-    </mat-form-field>
+<label class="ui-row"
+  ><div>
+    <strong>{{ name }}</strong>
+    <p>{{ helpText }}</p>
+    @if (formControl.invalid) {
+      <span class="ui-invalid">{{ getErrorMessage() }}</span>
+    }
   </div>
-</ng-container>
-
-<ng-container *ngIf="type === 'number'">
-  <div class="y-center">
-    <mat-form-field appearance="outline" color="accent">
-      <mat-label>{{ name }}</mat-label>
-      <input
-        matInput
-        type="number"
-        placeholder="Empty"
-        [formControl]="formControl"
-      />
-      <button
-        mat-icon-button
-        matSuffix
-        (click)="tooltip.show()"
-        *ngIf="helpText !== ''"
-      >
-        <mat-icon
-          matSuffix
-          fontSet="material-icons-outlined"
-          #tooltip="matTooltip"
-          [matTooltip]="helpText"
-          matTooltipPosition="left"
-          matTooltipHideDelay="0"
-        >
-          help_outline
-        </mat-icon>
-      </button>
-      <mat-error *ngIf="formControl.invalid">
-        {{ getErrorMessage() }}
-      </mat-error>
-    </mat-form-field>
-  </div>
-</ng-container>
-
-<ng-container *ngIf="type === 'boolean'">
-  <div class="y-center">
-    <mat-form-field appearance="outline" color="accent">
-      <mat-label>{{ name }}</mat-label>
-      <mat-select [formControl]="formControl" placeholder="Empty">
-        <mat-option [value]="false">No</mat-option>
-        <mat-option [value]="true">Yes</mat-option>
-      </mat-select>
-      <button
-        mat-icon-button
-        matSuffix
-        (click)="tooltip.show()"
-        *ngIf="helpText !== ''"
-      >
-        <mat-icon
-          fontSet="material-icons-outlined"
-          #tooltip="matTooltip"
-          [matTooltip]="helpText"
-          matTooltipPosition="left"
-          matTooltipHideDelay="0"
-        >
-          help_outline
-        </mat-icon>
-      </button>
-      <mat-error *ngIf="formControl.invalid">
-        {{ getErrorMessage() }}
-      </mat-error>
-    </mat-form-field>
-  </div>
-</ng-container>
+  @if (type === 'boolean') {
+    <input
+      type="checkbox"
+      class="ui-toggle"
+      [checked]="formControl.value"
+      (change)="formControl.setValue($any($event.target).checked)"
+    />
+  } @else {
+    <input
+      [type]="type === 'number' ? 'number' : sensitive ? 'password' : 'text'"
+      autocomplete="off"
+      [formControl]="formControl"
+      placeholder="未设置"
+    />
+  }
+</label>

@@ -1,66 +1,82 @@
-.logo {
-  display: flex;
-  flex-direction: row;
+a {
+  display: inline-flex;
   align-items: center;
+  gap: 7px;
+  color: var(--dim);
+  text-decoration: none;
+  font-weight: 550;
 }
-
-.svg-logo {
-  height: 100%;
-
+.px-brand {
+  color: var(--ink);
+  margin-right: 28px;
+}
+.px-brand img {
+  border-radius: 9px;
+}
+.px-brand b {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+}
+nav {
   display: flex;
-  align-items: center;
-
-  img {
-    height: 48px;
-    width: 48px;
-    border-radius: 20%;
-  }
+  align-self: stretch;
+  gap: 14px;
 }
-
-.svg-logo-text {
-  height: 100%;
-
-  display: flex;
-  align-items: center;
-
-  img {
-    height: 32px;
-  }
+nav a,
+.signin {
+  padding-inline: 12px;
+  position: relative;
 }
-
-.menu-username {
-  margin-top: 0.5rem;
-  margin-bottom: 1rem;
+nav a:hover,
+.signin:hover,
+nav a.current {
+  color: var(--on);
 }
-
-h2 {
-  margin: 0;
-}
-
-.text-link {
-  color: inherit;
-  text-decoration: inherit;
-}
-
-.spacer {
-  flex-grow: 1;
-}
-
-mat-toolbar {
-  height: 64px;
-  position: fixed;
-  /* Make sure the toolbar will stay on top of the content as it scrolls past. */
-  z-index: 2;
-
-  box-shadow:
-    0px 2px 5px -3px rgba(0, 0, 0, 0.2),
-    0px 5px 8px 0px rgba(0, 0, 0, 0.14),
-    0px 1px 14px 0px rgba(0, 0, 0, 0.12);
-}
-
-.loading-bar {
+nav a.current:after {
+  content: '';
   position: absolute;
-  top: 64px;
-  left: 0;
-  right: 0;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+}
+@media (max-width: 680px) {
+  .px-brand {
+    margin-right: 6px;
+  }
+  .px-brand b {
+    font-size: 19px;
+  }
+  .px-brand img {
+    height: 27px;
+    width: 27px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav a,
+  .signin {
+    padding-inline: 9px;
+  }
+  nav a span {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .px-main span {
+    display: none;
+  }
+  .px-main {
+    min-width: 36px;
+  }
+  .px-brand {
+    margin-right: 0;
+  }
+}
+@media (max-width: 350px) {
+  .px-brand b {
+    display: none;
+  }
 }

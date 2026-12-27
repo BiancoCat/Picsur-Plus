@@ -1,34 +1,94 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MomentModule } from 'ngx-moment';
-import { MasonryModule } from '../../components/masonry/masonry.module';
-import { PaginatorModule } from '../../components/paginator/paginator.module';
-import { PicsurImgModule } from '../../components/picsur-img/picsur-img.module';
-import { PipesModule } from '../../pipes/pipes.module';
-import { DialogManagerModule } from '../../util/dialog-manager/dialog-manager.module';
-import { ErrorManagerModule } from '../../util/error-manager/error-manager.module';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import {
+  LucideAngularModule,
+  Images,
+  BookImage,
+  Trash2,
+  Plus,
+  ChevronRight,
+  ChevronDown,
+  Folder,
+  FolderOpen,
+  Settings,
+  Upload,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  List,
+  LayoutGrid,
+  CheckCheck,
+  Check,
+  Ellipsis,
+  ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
+  Settings2,
+  ShieldCheck,
+  HardDrive,
+  Image,
+  FolderInput,
+  Undo2,
+  Copy,
+  Link2,
+  Unlink,
+  LogOut,
+  Cloud,
+  LockKeyhole,
+  FileImage,
+  LoaderCircle,
+} from 'lucide-angular';
 import { ImagesComponent } from './images.component';
+import { PreviewComponent } from './preview.component';
 import { ImagesRoutingModule } from './images.routing.module';
-
 @NgModule({
-  declarations: [ImagesComponent],
+  declarations: [ImagesComponent, PreviewComponent],
   imports: [
     CommonModule,
-    ErrorManagerModule,
-    DialogManagerModule,
-
+    FormsModule,
     ImagesRoutingModule,
-    MatCardModule,
-    MatButtonModule,
-    MatProgressSpinnerModule,
-    MasonryModule,
-    PaginatorModule,
-    PicsurImgModule,
-    MomentModule,
-    PipesModule,
+    RouterModule,
+    LucideAngularModule.pick({
+      Images,
+      BookImage,
+      Trash2,
+      Plus,
+      ChevronRight,
+      ChevronDown,
+      Folder,
+      FolderOpen,
+      Settings,
+      Upload,
+      Sun,
+      Moon,
+      Menu,
+      X,
+      List,
+      LayoutGrid,
+      CheckCheck,
+      Check,
+      Ellipsis,
+      ArrowUpRight,
+      ArrowLeft,
+      ArrowRight,
+      Settings2,
+      ShieldCheck,
+      HardDrive,
+      Image,
+      FolderInput,
+      Undo2,
+      Copy,
+      Link2,
+      Unlink,
+      LogOut,
+      Cloud,
+      LockKeyhole,
+      FileImage,
+      LoaderCircle,
+    }),
   ],
 })
 export default class ImagesRouteModule {}

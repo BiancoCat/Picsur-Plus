@@ -129,7 +129,7 @@ export class SettingsUsersEditComponent implements OnInit {
       if (HasFailed(resultUser))
         return this.errorService.showFailure(resultUser, this.logger);
 
-      this.errorService.success('User created');
+      this.errorService.success('用户已创建');
     } else {
       const data = this.model.getDataUpdate();
       if (!data.password) delete data.password;
@@ -138,7 +138,7 @@ export class SettingsUsersEditComponent implements OnInit {
       if (HasFailed(resultUser))
         return this.errorService.showFailure(resultUser, this.logger);
 
-      this.errorService.success('User updated');
+      this.errorService.success('用户已更新');
     }
 
     this.router.navigate(['/settings/users']);

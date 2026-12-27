@@ -65,7 +65,7 @@ export class PermissionService {
     });
   }
 
-  private async updatePermissions(): AsyncFailable<true> {
+  public async updatePermissions(): AsyncFailable<true> {
     const got = await this.api.get(
       UserMePermissionsResponse,
       '/api/user/me/permissions',

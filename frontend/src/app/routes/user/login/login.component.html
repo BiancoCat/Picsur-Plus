@@ -1,72 +1,43 @@
-<div class="content-border padded">
-  <div class="container centered">
-    <form class="row" (ngSubmit)="onSubmit()">
-      <div class="col-12 py-2">
-        <img
-          src="/assets/branding/text/picsur_light.svg"
-          alt="Picsur Text Logo"
-        />
-      </div>
+<main class="ui-home">
+  <form class="auth-box" (ngSubmit)="onSubmit()">
+    <img src="/assets/branding/logo/picsur.svg" alt="" width="46" height="46" />
+    <h1>登录 Picsur</h1>
+    <label class="px-field"
+      >用户名<input
+        type="text"
+        [formControl]="model.username"
+        name="username"
+        placeholder="请输入用户名"
+        autocomplete="username"
+        autocorrect="off"
+        autocapitalize="none"
+        required
+      />
+      @if (model.username.touched && model.username.invalid) {
+        <span class="ui-invalid">{{ model.usernameError }}</span>
+      }
+    </label>
+    <label class="px-field"
+      >密码<input
+        type="password"
+        [formControl]="model.password"
+        name="password"
+        autocomplete="current-password"
+        placeholder="请输入密码"
+        required
+      />
+      @if (model.password.touched && model.password.invalid) {
+        <span class="ui-invalid">{{ model.passwordError }}</span>
+      }
+    </label>
 
-      <div class="col-12 py-2">
-        <h1>Login to your account</h1>
+    <button class="px-main" type="submit" [disabled]="loading">
+      {{ loading ? '正在登录…' : '登录' }}
+    </button>
+    @if (showRegister) {
+      <div class="sub">
+        还没有账户？<button type="button" (click)="onRegister()">注册</button>
       </div>
-
-      <div class="col-12 py-2">
-        <mat-form-field appearance="outline">
-          <mat-label>Username</mat-label>
-          <input
-            matInput
-            type="text"
-            [formControl]="model.username"
-            name="username"
-            autocorrect="off"
-            autocapitalize="none"
-            required
-          />
-          <mat-error *ngIf="model.username.errors">
-            {{ model.usernameError }}
-          </mat-error>
-        </mat-form-field>
-      </div>
-
-      <div class="col-12 py-2">
-        <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
-          <input
-            matInput
-            type="password"
-            [formControl]="model.password"
-            name="password"
-            required
-          />
-          <mat-error *ngIf="model.password.errors">
-            {{ model.passwordError }}
-          </mat-error>
-        </mat-form-field>
-      </div>
-
-      <div class="col-12 py-2">
-        <button
-          mat-raised-button
-          color="primary"
-          class="mx-2"
-          type="submit"
-          [disabled]="loading"
-        >
-          {{ loading ? 'LOADING...' : 'LOGIN' }}
-        </button>
-        <button
-          *ngIf="showRegister"
-          mat-flat-button
-          color="accent"
-          class="mx-2"
-          (click)="onRegister()"
-          type="button"
-        >
-          REGISTER
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
+    }
+  </form>
+</main>

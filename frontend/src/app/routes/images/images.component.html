@@ -1,46 +1,695 @@
-<mat-progress-spinner *ngIf="images === null"></mat-progress-spinner>
-
-<h2 class="text-center" *ngIf="images !== null && images.length <= 0">
-  There are no images to display
-</h2>
-
-<ng-container *ngIf="images !== null && images.length > 0">
-  <h1>Your Images</h1>
-  <masonry [columns]="columns">
-    <ng-template *ngFor="let image of images" masonry-item>
-      <div class="m-2">
-        <mat-card>
-          <mat-card-header>
-            <mat-card-title>{{ image.file_name | truncate }}</mat-card-title>
-            <mat-card-subtitle>
-              Uploaded {{ image.created | amTimeAgo }}
-              {{
-                image.expires_at === null
-                  ? ''
-                  : '| Expires ' + (image.expires_at | amTimeAgo)
-              }}
-            </mat-card-subtitle>
-          </mat-card-header>
-          <picsur-img
-            mat-card-image
-            [src]="getThumbnailUrl(image)"
-            alt="Image uploaded by you"
-          >
-          </picsur-img>
-          <mat-card-actions>
-            <button mat-stroked-button (click)="viewImage(image)">VIEW</button>
-            <button mat-button color="warn" (click)="deleteImage(image)">
-              DELETE
-            </button>
-          </mat-card-actions>
-        </mat-card>
+<div
+  class="px-gallery"
+  (dragover)="$event.preventDefault()"
+  (drop)="drop($event)"
+  [attr.aria-busy]="busy"
+  lang="zh-CN"
+>
+  <div class="px-shell" [class.px-menu]="workspace.menu">
+    <aside class="px-side">
+      <button
+        class="px-nav"
+        [class.px-active]="view === 'all'"
+        (click)="go('all')"
+      >
+        <lucide-icon name="images" />全部图片<span class="px-tally">{{
+          active.length
+        }}</span>
+      </button>
+      <button
+        class="px-nav"
+        [class.px-active]="view === 'albums' || view === 'album'"
+        (click)="go('albums')"
+      >
+        <lucide-icon name="book-image" />我的相册<span class="px-tally">{{
+          data.albums.length
+        }}</span>
+      </button>
+      <button
+        class="px-nav"
+        [class.px-active]="view === 'bin'"
+        (click)="go('bin')"
+      >
+        <lucide-icon name="trash-2" />回收站<span class="px-tally">{{
+          trash.length
+        }}</span>
+      </button>
+      <div class="px-section px-row px-spread">
+        图片分组<button
+          class="px-mini"
+          (click)="editGroup()"
+          aria-label="新建分组"
+        >
+          <lucide-icon name="plus" />
+        </button>
       </div>
-    </ng-template>
-  </masonry>
-
-  <paginator
-    [total-pages]="pages"
-    [page]="page"
-    (page)="gotoPage($event)"
-  ></paginator>
-</ng-container>
+      <div class="px-folders">
+        @for (f of folders; track f.group.id) {
+          <div class="px-tree" [style.padding-left.px]="f.level * 12">
+            @if (f.children) {
+              <button
+                class="px-mini"
+                [attr.aria-expanded]="!collapsed.has(f.group.id)"
+                [attr.aria-label]="f.group.name"
+                (click)="toggleGroup(f.group)"
+              >
+                <lucide-icon
+                  [name]="
+                    collapsed.has(f.group.id) ? 'chevron-right' : 'chevron-down'
+                  "
+                />
+              </button>
+            } @else {
+              <span style="width: 18px"></span>
+            }
+            <button
+              class="px-nav"
+              [class.px-active]="group?.id === f.group.id"
+              (click)="go('group', f.group)"
+            >
+              <lucide-icon
+                [name]="
+                  f.children && !collapsed.has(f.group.id)
+                    ? 'folder-open'
+                    : 'folder'
+                "
+              /><span class="px-fill" [title]="f.group.name">{{
+                f.group.name
+              }}</span
+              ><span class="px-tally">{{ f.total }}</span>
+            </button>
+          </div>
+        }
+      </div>
+      <div class="px-fill"></div>
+      <div class="px-sep"></div>
+      <div class="px-bottom">
+        <span class="px-avatar">{{
+          user.snapshot?.username?.slice(0, 1)?.toUpperCase()
+        }}</span>
+        <div class="px-fill">
+          {{ user.snapshot?.username }}
+          <div class="px-soft">个人空间</div>
+        </div>
+        <button
+          class="px-mini"
+          aria-label="退出登录"
+          title="退出登录"
+          (click)="logout()"
+        >
+          <lucide-icon name="log-out" />
+        </button>
+      </div>
+    </aside>
+    <main class="px-area">
+      @if (message || error) {
+        <div class="px-notice" role="status" [class.px-danger]="error">
+          <span class="px-fill">{{ error || message }}</span>
+          @if (!busy) {
+            <button
+              class="px-mini"
+              aria-label="关闭提示"
+              (click)="message = error = ''"
+            >
+              <lucide-icon name="x" />
+            </button>
+          }
+        </div>
+      }
+      @if (loading) {
+        <div class="px-blank">正在读取图库…</div>
+      } @else if (!panel) {
+        <div class="px-heading">
+          @if (album) {
+            <button
+              class="px-mini"
+              aria-label="返回相册"
+              (click)="go('albums')"
+            >
+              <lucide-icon name="arrow-left" />
+            </button>
+          }
+          <h2>{{ title }}</h2>
+          <span class="px-count">{{
+            view === 'albums'
+              ? data.albums.length + ' 本'
+              : photos.length + ' 张'
+          }}</span>
+          <div class="px-fill"></div>
+          @if (view === 'albums') {
+            <button class="px-bordered" (click)="open('album')">
+              <lucide-icon name="plus" />新建相册
+            </button>
+          } @else {
+            @if (group) {
+              <button
+                class="px-mini"
+                (click)="editGroup(group)"
+                aria-label="分组设置"
+              >
+                <lucide-icon name="settings-2" />
+              </button>
+            }
+            @if (!multi) {
+              <div class="px-switcher">
+                <button
+                  (click)="list = false"
+                  [attr.aria-pressed]="!list"
+                  aria-label="网格视图"
+                >
+                  <lucide-icon name="layout-grid" />
+                </button>
+                <button
+                  (click)="list = true"
+                  [attr.aria-pressed]="list"
+                  aria-label="列表视图"
+                >
+                  <lucide-icon name="list" />
+                </button>
+              </div>
+            }
+            @if (photos.length) {
+              <button
+                class="px-bordered"
+                (click)="multi = !multi; selected.clear()"
+              >
+                @if (!multi) {
+                  <lucide-icon name="check-check" />
+                }
+                {{ multi ? '取消' : '选择' }}
+              </button>
+            }
+          }
+        </div>
+        @if (group) {
+          <div class="px-guide">
+            <span
+              ><lucide-icon name="hard-drive" />{{
+                provider(prefs(group.id).storage)
+              }}</span
+            >
+            <span
+              ><lucide-icon name="shield-check" />{{
+                policyLabels[prefs(group.id).policy.mode]
+              }}</span
+            >
+            <span
+              ><lucide-icon name="image" />{{
+                formatLabels[prefs(group.id).format]
+              }}</span
+            >
+            <button class="px-mini" (click)="editGroup(undefined, group.id)">
+              <lucide-icon name="plus" />子分组
+            </button>
+          </div>
+        }
+        @if (view === 'bin') {
+          <div class="px-guide">
+            图片移入回收站后外链停用，{{ data.settings.days }}
+            天后自动清理。原过期时间仍然有效。
+          </div>
+        }
+        @if (view === 'albums') {
+          <div class="px-shelf">
+            @for (a of data.albums; track a.id) {
+              <button class="px-cover" (click)="go('album', null, a)">
+                @if (covers.get(a.id)?.[0]; as cover) {
+                  <gallery-preview
+                    class="px-img"
+                    [id]="cover.id"
+                    [width]="900"
+                  />
+                }
+                <span
+                  ><strong>{{ a.name }}</strong
+                  ><small>{{ covers.get(a.id)?.length }} 张照片</small></span
+                ><lucide-icon name="arrow-up-right" />
+              </button>
+            }
+          </div>
+          @if (!data.albums.length) {
+            <div class="px-blank">
+              <lucide-icon
+                name="book-image"
+              />新建相册后，在图库中选择图片加入相册。
+            </div>
+          }
+        } @else {
+          @if (multi) {
+            <div class="px-actions">
+              <b>已选 {{ selected.size }} 张</b
+              ><button (click)="selectPage()">全选 / 取消本页</button>
+              <div class="px-fill"></div>
+              @if (selected.size) {
+                @if (view === 'bin') {
+                  <button (click)="restore()">
+                    <lucide-icon name="undo-2" />恢复
+                  </button>
+                } @else {
+                  <button (click)="open('move')">
+                    <lucide-icon name="folder-input" />移动
+                  </button>
+                  <button (click)="open('member')">
+                    <lucide-icon name="book-image" />加入相册
+                  </button>
+                  @if (album) {
+                    <button
+                      (click)="
+                        edit({
+                          type: 'member',
+                          album: album.id,
+                          ids: movingIds,
+                          remove: true,
+                        })
+                      "
+                    >
+                      移出相册
+                    </button>
+                  }
+                  <button class="px-danger" (click)="open('trash')">
+                    <lucide-icon name="trash-2" />回收站
+                  </button>
+                }
+              }
+            </div>
+          }
+          <div [class]="list ? 'px-rows' : 'px-tiles'">
+            @for (p of visible; track p.id) {
+              <article class="px-photo" [class.px-picked]="selected.has(p.id)">
+                <button
+                  class="px-open"
+                  [attr.aria-label]="(multi ? '选择 ' : '查看 ') + p.name"
+                  (click)="pick(p)"
+                >
+                  @if (p.trashed) {
+                    <span class="px-img px-deleted"
+                      ><lucide-icon name="trash-2" />{{
+                        p.trashed | date: 'MM-dd HH:mm'
+                      }}</span
+                    >
+                  } @else {
+                    <gallery-preview
+                      class="px-img"
+                      [id]="p.id"
+                      [name]="p.name"
+                    />
+                  }
+                  @if (multi) {
+                    <span class="px-thumbIcon">
+                      @if (selected.has(p.id)) {
+                        <lucide-icon name="check" />
+                      }
+                    </span>
+                  }
+                </button>
+                <div class="px-caption px-row">
+                  <button
+                    class="px-fill px-name"
+                    (click)="pick(p)"
+                    [title]="nameOf(p)"
+                  >
+                    {{ nameOf(p) }}
+                  </button>
+                  @if (list) {
+                    <span class="px-extra">{{ provider(p.storage) }}</span
+                    ><span class="px-extra">{{
+                      policyLabels[effective(p).mode]
+                    }}</span
+                    ><span class="px-soft">{{ size(p.bytes) }}</span>
+                  }
+                  @if (!multi) {
+                    <button
+                      class="px-mini"
+                      (click)="pick(p)"
+                      aria-label="图片详情"
+                    >
+                      <lucide-icon name="ellipsis" />
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+          @if (!photos.length) {
+            <div class="px-blank">
+              @if (view === 'bin') {
+                <lucide-icon name="trash-2" />回收站为空
+              } @else if (album) {
+                <lucide-icon name="book-image" />这个相册还没有图片<button
+                  class="px-bordered"
+                  (click)="go('all'); multi = true"
+                >
+                  前往图库选择图片
+                </button>
+              } @else {
+                <lucide-icon name="images" />拖入图片或粘贴截图<button
+                  class="px-main"
+                  (click)="open('upload')"
+                >
+                  选择图片
+                </button>
+              }
+            </div>
+          }
+          @if (pages > 1) {
+            <div class="px-footer">
+              <button [disabled]="page <= 1" (click)="page = page - 1">
+                上一页</button
+              >{{ page }} / {{ pages
+              }}<button [disabled]="page >= pages" (click)="page = page + 1">
+                下一页
+              </button>
+            </div>
+          }
+        }
+      } @else {
+        <div class="px-panel">
+          <div class="px-heading">
+            <button
+              class="px-mini"
+              aria-label="返回"
+              [disabled]="busy"
+              (click)="back()"
+            >
+              <lucide-icon name="arrow-left" />
+            </button>
+            <h2>{{ panelName }}</h2>
+          </div>
+          <fieldset [disabled]="busy">
+            @switch (panel) {
+              @case ('upload') {
+                <label class="px-drop"
+                  ><lucide-icon name="upload" />{{
+                    files.length
+                      ? files.length + ' 个文件，点击重新选择'
+                      : '选择图片、拖入文件或粘贴截图'
+                  }}<input
+                    type="file"
+                    accept="image/*,.qoi"
+                    multiple
+                    (change)="choose($any($event.target).files)"
+                /></label>
+                @for (file of files; track $index) {
+                  <div class="px-line">
+                    <span class="px-fill">{{ file.name }}</span
+                    >{{ size(file.size) }}
+                  </div>
+                }
+              }
+              @case ('detail') {
+                @if (photo; as p) {
+                  @if (!p.trashed) {
+                    <gallery-preview
+                      class="px-preview full"
+                      [id]="p.id"
+                      [width]="1200"
+                      [name]="p.name"
+                    />
+                  }
+                  <div class="px-guide">
+                    <span
+                      ><lucide-icon name="folder" />{{
+                        prefs(p.folder).path
+                      }}</span
+                    ><span
+                      ><lucide-icon name="hard-drive" />{{
+                        provider(p.storage)
+                      }}</span
+                    ><span>{{ size(p.bytes) }}</span>
+                  </div>
+                  @if (p.trashed) {
+                    <button class="px-main" (click)="restore()">
+                      恢复图片
+                    </button>
+                  } @else {
+                    <div class="px-row px-wrap">
+                      <button class="px-bordered" (click)="open('move')">
+                        <lucide-icon name="folder-input" />移动
+                      </button>
+                      <button class="px-bordered" (click)="open('member')">
+                        <lucide-icon name="book-image" />加入相册
+                      </button>
+                      @if (album) {
+                        <button
+                          class="px-bordered"
+                          (click)="
+                            edit({ type: 'cover', id: p.id, album: album.id })
+                          "
+                        >
+                          设为封面
+                        </button>
+                      }
+                      <a [routerLink]="['/view', p.id]">编辑与转换</a>
+                      <button
+                        class="px-danger"
+                        (click)="open('trash')"
+                        aria-label="移入回收站"
+                      >
+                        <lucide-icon name="trash-2" />
+                      </button>
+                    </div>
+                    <div class="px-head">
+                      访问与分享<button (click)="open('policy')">
+                        <lucide-icon name="settings-2" />修改策略
+                      </button>
+                    </div>
+                    <div class="px-line">
+                      <span class="px-fill"
+                        >默认链接 · {{ policyLabels[effective(p).mode] }}</span
+                      >
+                      @if (effective(p).mode !== 'private') {
+                        <button (click)="copy(url(p))">
+                          <lucide-icon name="copy" />直链</button
+                        ><button (click)="copy('![图片](' + url(p) + ')')">
+                          Markdown
+                        </button>
+                      }
+                    </div>
+                    @for (l of links; track l.token) {
+                      <div class="px-line">
+                        <span class="px-fill"
+                          >{{ policyLabels[l.policy.mode] }} ·
+                          {{
+                            l.expires
+                              ? (l.expires | date: 'MM-dd HH:mm') + ' 到期'
+                              : '长期有效'
+                          }}</span
+                        >
+                        @if (effective(p).mode !== 'private') {
+                          <button (click)="copy(url(p, l.token))">
+                            <lucide-icon name="copy" />复制
+                          </button>
+                        } @else {
+                          已停用
+                        }
+                        <button
+                          class="px-danger"
+                          (click)="
+                            edit({ type: 'revoke', token: l.token }, true)
+                          "
+                        >
+                          撤销
+                        </button>
+                      </div>
+                    }
+                    @if (effective(p).mode !== 'private') {
+                      <button (click)="open('share')">
+                        <lucide-icon name="plus" />新建分享链接
+                      </button>
+                    }
+                  }
+                }
+              }
+              @case ('move') {
+                @if (moving.at(0); as first) {
+                  <div class="px-info">
+                    <gallery-preview
+                      class="px-small"
+                      [id]="first.id"
+                      [width]="180"
+                    /><span class="px-fill"
+                      ><b
+                        >{{ nameOf(first)
+                        }}{{
+                          selected.size > 1
+                            ? ' 等 ' + selected.size + ' 张图片'
+                            : ''
+                        }}</b
+                      ><span class="px-soft"
+                        >{{ provider(first.storage) }} ·
+                        {{ size(first.bytes) }}</span
+                      ></span
+                    >
+                  </div>
+                }
+              }
+              @case ('trash') {
+                <div class="px-info">
+                  共 {{ selected.size }} 张图片。原链接将停用，{{
+                    data.settings.days
+                  }}
+                  天内可恢复。
+                </div>
+              }
+              @case ('album') {
+                <label class="px-field"
+                  >相册名称<input
+                    maxlength="80"
+                    [(ngModel)]="name"
+                    placeholder="为相册命名"
+                /></label>
+                <div class="px-notice">
+                  相册仅自己可见。加入相册不会改变图片的访问权限。
+                </div>
+              }
+              @case ('member') {
+                @if (data.albums.length) {
+                  <label class="px-field"
+                    >目标相册<select [(ngModel)]="albumId">
+                      @for (a of data.albums; track a.id) {
+                        <option [value]="a.id">{{ a.name }}</option>
+                      }
+                    </select></label
+                  >
+                  <div class="px-notice">
+                    保留原分组和存储位置，不会重复保存文件。
+                  </div>
+                } @else {
+                  <label class="px-field"
+                    >创建相册并加入<input
+                      [(ngModel)]="name"
+                      maxlength="80"
+                      placeholder="为相册命名"
+                  /></label>
+                }
+              }
+            }
+            @if (panel === 'share' || panel === 'policy') {
+              <label class="px-field"
+                >防盗链策略<select [(ngModel)]="mode">
+                  @if (panel !== 'share') {
+                    <option value="inherit">
+                      继承 ·
+                      {{
+                        policyLabels[prefs(photo?.folder ?? null).policy.mode]
+                      }}
+                    </option>
+                  }
+                  <option value="public">公开访问</option>
+                  <option value="allow">域名白名单</option>
+                  <option value="deny">来源黑名单</option>
+                  @if (panel !== 'share') {
+                    <option value="private">仅自己</option>
+                  }
+                </select></label
+              >
+              @if (mode === 'allow' || mode === 'deny') {
+                <label class="px-field"
+                  >来源域名（逗号分隔）<input
+                    placeholder="blog.example.com, *.example.org"
+                    [(ngModel)]="domains"
+                /></label>
+                <label class="px-option"
+                  ><input type="checkbox" [(ngModel)]="allowEmpty" />允许空
+                  Referer（包括部分直接访问）</label
+                >
+              }
+              @if (panel === 'share') {
+                <label class="px-field"
+                  >有效期<select [(ngModel)]="hours">
+                    <option [ngValue]="1">1 小时</option>
+                    <option [ngValue]="24">24 小时</option>
+                    <option [ngValue]="168">7 天</option>
+                    <option [ngValue]="0">长期有效</option>
+                  </select></label
+                >
+                <div class="px-notice">
+                  独立链接按此策略生效。公开分享允许所有持有链接的人查看。
+                </div>
+              } @else {
+                <div class="px-notice">
+                  访问策略应用到继承此设置的图片。仅自己可见会暂停其他分享链接。收紧权限后请刷新已缓存的
+                  CDN 地址。
+                </div>
+              }
+            }
+            @if (panel === 'upload' || panel === 'move') {
+              <label class="px-field"
+                >目标分组<select [(ngModel)]="target">
+                  <option [ngValue]="null">未分组</option>
+                  @for (g of data.groups; track g.id) {
+                    <option [value]="g.id">{{ prefs(g.id).path }}</option>
+                  }
+                </select></label
+              >
+              <div class="px-line">
+                <lucide-icon name="hard-drive" />目标存储<span
+                  class="px-fill"
+                ></span
+                >{{ provider(prefs(target).storage) }}
+              </div>
+              <div class="px-line">
+                <lucide-icon name="shield-check" />分组策略<span
+                  class="px-fill"
+                ></span
+                >{{ policyLabels[prefs(target).policy.mode] }}
+              </div>
+              @if (panel === 'upload') {
+                <div class="px-line">
+                  <lucide-icon name="image" />图片格式<span
+                    class="px-fill"
+                  ></span
+                  >{{ formatLabels[prefs(target).format] }}
+                </div>
+                @if (data.settings.dedup) {
+                  <div class="px-notice">
+                    <lucide-icon
+                      name="check"
+                    />已开启自动去重，每张图保留独立链接。
+                  </div>
+                }
+              } @else {
+                @if (different) {
+                  <label class="px-option"
+                    ><input type="checkbox" [(ngModel)]="migrate" />同时迁移
+                    {{ different }} 张图片的实际文件</label
+                  >
+                }
+                <div class="px-soft">
+                  {{
+                    different && migrate
+                      ? '文件校验通过后切换存储，图片地址保持不变。'
+                      : '仅移动分组，文件保留在原位置。'
+                  }}
+                </div>
+                @if (changed) {
+                  <label class="px-option"
+                    ><input type="checkbox" [(ngModel)]="preserve" />保留
+                    {{ changed }} 张图片当前的访问策略</label
+                  >
+                  @if (!preserve) {
+                    <div class="px-notice">
+                      这些图片将继承目标分组的访问权限。
+                    </div>
+                  }
+                }
+              }
+            }
+            @if (panel !== 'detail') {
+              <div class="px-footer">
+                <button (click)="back()">取消</button
+                ><button
+                  class="px-main"
+                  [disabled]="!canSubmit"
+                  (click)="submit()"
+                >
+                  {{ busy ? '处理中…' : submitLabel }}
+                </button>
+              </div>
+            }
+          </fieldset>
+        </div>
+      }
+    </main>
+  </div>
+</div>

@@ -35,17 +35,17 @@ export class SettingsApiKeyEditorComponent {
 
   getErrorMessage() {
     if (this.field.hasError('required')) {
-      return 'You must enter a value';
+      return '请输入内容';
     }
 
     if (this.field.hasError('minlength')) {
-      return 'Minimum length is 3';
+      return '最少 3 个字符';
     }
 
     if (this.field.hasError('maxlength')) {
-      return 'Maximum length is 255';
+      return '最多 255 个字符';
     }
 
-    return 'Unknown error';
+    return '未知错误';
   }
 }

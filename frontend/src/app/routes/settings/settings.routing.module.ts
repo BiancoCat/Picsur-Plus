@@ -1,122 +1,104 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { Permission } from 'picsur-shared/dist/dto/permissions.enum';
 import { SettingsSidebarComponent } from './sidebar/settings-sidebar.component';
+import { LibrarySettingsComponent } from './library-settings.component';
 import { PermissionGuard } from '../../guards/permission.guard';
 import { PRoutes } from '../../models/dto/picsur-routes.dto';
-import { SidebarResolverService } from '../../services/sidebar-resolver/sidebar-resolver.service';
 
-const SettingsRoutes: PRoutes = [
+const children: PRoutes = [
+  { path: '', pathMatch: 'full', redirectTo: 'general' },
   {
-    path: '',
-    children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        redirectTo: 'general',
-      },
-      {
-        path: 'general',
-        loadChildren: () =>
-          import('./general/settings-general.module').then((m) => m.default),
-        data: {
-          permissions: [Permission.Settings],
-          page: {
-            title: 'General',
-            icon: 'settings',
-            category: 'personal',
-          },
-        },
-      },
-      {
-        path: 'apikeys',
-        loadChildren: () =>
-          import('./apikeys/settings-apikeys.module').then((m) => m.default),
-        data: {
-          permissions: [Permission.ApiKey],
-          page: {
-            title: 'Api Keys',
-            icon: 'key',
-            category: 'personal',
-          },
-        },
-      },
-      {
-        path: 'sharex',
-        loadChildren: () =>
-          import('./sharex/settings-sharex.module').then((m) => m.default),
-        data: {
-          permissions: [Permission.ApiKey],
-          page: {
-            title: 'ShareX',
-            icon: 'install_desktop',
-            category: 'personal',
-          },
-        },
-      },
-      {
-        path: 'users',
-        loadChildren: () =>
-          import('./users/settings-users.module').then((m) => m.default),
-        data: {
-          permissions: [Permission.UserAdmin],
-          page: {
-            title: 'Users',
-            icon: 'people_outline',
-            category: 'system',
-          },
-        },
-      },
-      {
-        path: 'roles',
-        loadChildren: () =>
-          import('./roles/settings-roles.module').then((m) => m.default),
-        data: {
-          permissions: [Permission.RoleAdmin],
-          page: {
-            title: 'Roles',
-            icon: 'admin_panel_settings',
-            category: 'system',
-          },
-        },
-      },
-      {
-        path: 'system',
-        loadChildren: () =>
-          import('./sys-pref/settings-sys-pref.module').then((m) => m.default),
-        data: {
-          permissions: [Permission.SysPrefAdmin],
-          page: {
-            title: 'System Settings',
-            icon: 'tune',
-            category: 'system',
-          },
-        },
-      },
-    ],
-    canActivate: [PermissionGuard],
-    canActivateChild: [PermissionGuard],
+    path: 'general',
+    loadChildren: () =>
+      import('./general/settings-general.module').then((m) => m.default),
     data: {
-      sidebar: SettingsSidebarComponent,
+      permissions: [Permission.Settings],
+      page: { title: '账户与外观', icon: 'user-round', category: '个人' },
     },
-    resolve: SidebarResolverService.build(),
+  },
+  {
+    path: 'library',
+    component: LibrarySettingsComponent,
+    data: {
+      permissions: [Permission.ImageManage],
+      page: { title: '上传与回收站', icon: 'images', category: '图库' },
+    },
+  },
+  {
+    path: 'storage',
+    component: LibrarySettingsComponent,
+    data: {
+      permissions: [Permission.ImageManage],
+      page: { title: '存储位置', icon: 'hard-drive', category: '图库' },
+    },
+  },
+  {
+    path: 'groups',
+    component: LibrarySettingsComponent,
+    data: {
+      permissions: [Permission.ImageManage],
+      page: { title: '分组与防盗链', icon: 'shield-check', category: '图库' },
+    },
+  },
+  {
+    path: 'apikeys',
+    loadChildren: () =>
+      import('./apikeys/settings-apikeys.module').then((m) => m.default),
+    data: {
+      permissions: [Permission.ApiKey],
+      page: { title: 'API 密钥', icon: 'key-round', category: '接入' },
+    },
+  },
+  {
+    path: 'sharex',
+    loadChildren: () =>
+      import('./sharex/settings-sharex.module').then((m) => m.default),
+    data: {
+      permissions: [Permission.ApiKey],
+      page: { title: 'ShareX', icon: 'monitor', category: '接入' },
+    },
+  },
+  {
+    path: 'system',
+    loadChildren: () =>
+      import('./sys-pref/settings-sys-pref.module').then((m) => m.default),
+    data: {
+      permissions: [Permission.SysPrefAdmin],
+      page: { title: '系统偏好', icon: 'sliders-horizontal', category: '管理' },
+    },
+  },
+  {
+    path: 'users',
+    loadChildren: () =>
+      import('./users/settings-users.module').then((m) => m.default),
+    data: {
+      permissions: [Permission.UserAdmin],
+      page: { title: '用户管理', icon: 'users', category: '管理' },
+    },
+  },
+  {
+    path: 'roles',
+    loadChildren: () =>
+      import('./roles/settings-roles.module').then((m) => m.default),
+    data: {
+      permissions: [Permission.RoleAdmin],
+      page: { title: '角色与权限', icon: 'contact-round', category: '管理' },
+    },
   },
 ];
-
 @NgModule({
-  imports: [RouterModule.forChild(SettingsRoutes)],
+  imports: [
+    RouterModule.forChild([
+      {
+        path: '',
+        component: SettingsSidebarComponent,
+        children,
+        canActivate: [PermissionGuard],
+        canActivateChild: [PermissionGuard],
+      },
+    ]),
+  ],
   exports: [RouterModule],
 })
-export class SettingsRoutingModule {
-  static forRoot(): ModuleWithProviders<SettingsRoutingModule> {
-    return {
-      ngModule: SettingsRoutingModule,
-      providers: [
-        {
-          provide: 'SettingsRoutes',
-          useFactory: () => SettingsRoutes[0].children,
-        },
-      ],
-    };
-  }
-}
+export class SettingsRoutingModule {}

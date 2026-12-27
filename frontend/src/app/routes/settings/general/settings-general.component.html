@@ -1,13 +1,39 @@
-<h1>Settings</h1>
-
-<div class="row">
-  <ng-container *ngFor="let pref of preferences | async">
-    <pref-option
-      class="col-md-6 col-12"
-      [pref]="pref"
-      [update]="usrPrefService.setPreference.bind(usrPrefService)"
-      [name]="getName(pref.key)"
-      [helpText]="getHelpText(pref.key)"
-    ></pref-option>
-  </ng-container>
+<div class="ui-heading"><h1>账户与外观</h1></div>
+<div class="ui-block">
+  <div class="ui-row">
+    <div>
+      <strong>当前账户</strong>
+      <p>{{ user.snapshot?.username }}</p>
+    </div>
+    <button class="px-bordered" (click)="logout()">退出登录</button>
+  </div>
+  <div class="ui-row">
+    <div>
+      <strong>外观模式</strong>
+      <p>应用于此浏览器的所有页面。</p>
+    </div>
+    <div class="ui-segments" aria-label="外观模式">
+      @for (option of themes; track option.value) {
+        <button
+          [attr.aria-pressed]="workspace.theme === option.value"
+          (click)="workspace.setTheme(option.value)"
+        >
+          {{ option.name }}
+        </button>
+      }
+    </div>
+  </div>
 </div>
+@if (!hasGallery) {
+  <h2 class="ui-subhead">上传偏好</h2>
+  <div class="ui-block">
+    @for (pref of preferences | async; track pref.key) {
+      <pref-option
+        [pref]="pref"
+        [update]="usrPrefService.setPreference.bind(usrPrefService)"
+        [name]="getName(pref.key)"
+        [helpText]="getHelpText(pref.key)"
+      />
+    }
+  </div>
+}

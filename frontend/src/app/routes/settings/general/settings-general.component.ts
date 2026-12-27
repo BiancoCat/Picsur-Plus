@@ -1,3 +1,8 @@
+import { Permission } from 'picsur-shared/dist/dto/permissions.enum';
+import { PermissionService } from '../../../services/api/permission.service';
+import { Router } from '@angular/router';
+import { UserService } from '../../../services/api/user.service';
+import { WorkspaceService } from '../../../workspace.service';
 import { Component } from '@angular/core';
 import { DecodedPref } from 'picsur-shared/dist/dto/preferences.dto';
 import { Observable } from 'rxjs';
@@ -24,7 +29,25 @@ export class SettingsGeneralComponent {
 
   preferences: Observable<DecodedPref[]>;
 
-  constructor(public readonly usrPrefService: UsrPrefService) {
+  readonly themes = [
+    { name: '跟随系统', value: 'auto' },
+    { name: '浅色', value: 'light' },
+    { name: '深色', value: 'dark' },
+  ];
+  async logout() {
+    await this.user.logout();
+    await this.router.navigateByUrl('/user/login');
+  }
+  get hasGallery() {
+    return this.permissions.snapshot.includes(Permission.ImageManage);
+  }
+  constructor(
+    private permissions: PermissionService,
+    public user: UserService,
+    private router: Router,
+    public workspace: WorkspaceService,
+    public readonly usrPrefService: UsrPrefService,
+  ) {
     this.preferences = usrPrefService.live;
   }
 }

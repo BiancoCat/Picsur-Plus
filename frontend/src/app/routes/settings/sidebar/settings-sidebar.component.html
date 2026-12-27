@@ -1,34 +1,43 @@
-<mat-nav-list>
-  <ng-container *ngIf="personalRoutes.length > 0">
-    <div mat-subheader>Personal</div>
-    <a
-      *ngFor="let route of personalRoutes"
-      mat-list-item
-      [routerLink]="'/settings/' + route.path"
-      routerLinkActive="active"
-    >
-      <mat-icon fontSet="material-icons-outlined" matListItemIcon>
-        {{ route.data?.page?.icon }}
-      </mat-icon>
-      <span matListItemTitle>{{ route.data?.page?.title }}</span>
-    </a>
-  </ng-container>
-
-  <mat-divider *ngIf="systemRoutes.length > 0 && personalRoutes.length > 0">
-  </mat-divider>
-
-  <ng-container *ngIf="systemRoutes.length > 0">
-    <div mat-subheader>System</div>
-    <a
-      *ngFor="let route of systemRoutes"
-      mat-list-item
-      [routerLink]="'/settings/' + route.path"
-      routerLinkActive="active"
-    >
-      <mat-icon fontSet="material-icons-outlined" matListItemIcon>
-        {{ route.data?.page?.icon }}
-      </mat-icon>
-      <span matListItemTitle>{{ route.data?.page?.title }}</span>
-    </a>
-  </ng-container>
-</mat-nav-list>
+<div class="px-shell" [class.px-menu]="workspace.menu">
+  <aside class="px-side">
+    <nav aria-label="设置分类">
+      @for (section of sections; track section.title) {
+        <div class="px-section">{{ section.title }}</div>
+        @for (link of section.links; track link.path) {
+          <a
+            class="px-nav"
+            [routerLink]="['/settings', link.path]"
+            routerLinkActive="px-active"
+            ariaCurrentWhenActive="page"
+            (click)="workspace.menu = false"
+            ><lucide-icon [name]="link.data?.page?.icon || 'folder'" />{{
+              link.data?.page?.title
+            }}</a
+          >
+        }
+      }
+    </nav>
+    <div class="px-fill"></div>
+    <div class="px-sep"></div>
+    <div class="px-bottom">
+      <span class="px-avatar">{{
+        user.snapshot?.username?.slice(0, 1)?.toUpperCase()
+      }}</span>
+      <div class="px-fill">
+        {{ user.snapshot?.username }}
+        <div class="px-soft">个人空间</div>
+      </div>
+      <button
+        class="px-mini"
+        aria-label="退出登录"
+        title="退出登录"
+        (click)="logout()"
+      >
+        <lucide-icon name="log-out" />
+      </button>
+    </div>
+  </aside>
+  <main class="px-area settings-area">
+    <div class="settings-body"><router-outlet /></div>
+  </main>
+</div>

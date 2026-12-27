@@ -30,7 +30,7 @@ export class MainExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<FastifyReply>();
     const request = ctx.getRequest<FastifyRequest>();
 
-    const traceString = `(${request.ip} -> ${request.method} ${request.url})`;
+    const traceString = `(${request.ip} -> ${request.method} ${request.url.split('?')[0]})`;
 
     if (!IsFailure(exception)) {
       exception = this.transformKnownExceptions(exception);

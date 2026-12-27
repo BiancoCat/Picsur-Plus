@@ -16,17 +16,17 @@ export const CreateUsernameError = (
   const error = errorsToError(errors);
   switch (error) {
     case 'required':
-      return 'Username is required';
+      return '请输入用户名';
     case 'minlength':
-      return 'Username is too short';
+      return '用户名过短';
     case 'maxlength':
-      return 'Username is too long';
+      return '用户名过长';
     case 'pattern':
-      return 'Username can only contain letters and numbers';
+      return '用户名只能使用字母和数字';
     case 'unavailable':
-      return 'Username is already taken';
+      return '用户名已被占用';
     default:
-      return 'Invalid username';
+      return '用户名无效';
   }
 };
 
@@ -41,14 +41,14 @@ export const CreatePasswordError = (
   const error = errorsToError(errors);
   switch (error) {
     case 'required':
-      return 'Password is required';
+      return '请输入密码';
     case 'minlength':
-      return 'Password is too short';
+      return '密码过短';
     case 'maxlength':
-      return 'Password is too long';
+      return '密码过长';
     case 'compare':
-      return 'Password does not match';
+      return '两次输入的密码不一致';
     default:
-      return 'Invalid password';
+      return '密码无效';
   }
 };

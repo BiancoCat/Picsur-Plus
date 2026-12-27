@@ -1,5 +1,5 @@
 import { FileType } from 'picsur-shared/dist/dto/mimes.dto';
-import { setrlimit } from 'posix.js';
+const posix = process.platform === 'win32' ? null : await import('posix.js');
 import { Sharp } from 'sharp';
 import {
   SharpWorkerFinishOptions,
@@ -30,7 +30,7 @@ export class SharpWorker {
     }
 
     try {
-      setrlimit('data', {
+      posix?.setrlimit('data', {
         soft: 1000 * 1000 * memoryLimit,
         hard: 1000 * 1000 * memoryLimit,
       });

@@ -29,7 +29,7 @@ export class CustomizeDialogComponent {
   public selectedFormat: string;
   public height: number;
   public width: number;
-  public rotate: number;
+  public rotate = 0;
   public flipx: boolean;
   public flipy: boolean;
   public shrinkonly: boolean;
